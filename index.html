@@ -820,7 +820,7 @@ const ICON = {
 };
 
 /* =========================== الحالة =========================== */
-const state = { route: "schedule", pid: "P-1042", inv: "INV-2026-0152" };
+const state = { route: "schedule", pid: "P-1042", inv: null };
 
 const NAV = [
   { id: "schedule", label: "جدول اليوم",         icon: "cal",    badge: () => APPOINTMENTS.length },
@@ -1160,7 +1160,8 @@ function viewPackages(){
       <td>${r.active ? '<span class="badge b-arr">نشطة</span>' : '<span class="badge b-soft">مكتملة</span>'}</td>
     </tr>`).join("");
 
-  const pays = PAYMENTS.filter(x => x.amount > 0).sort((a,b) => a.date < b.date ? 1 : -1);
+  const allPays = PAYMENTS.filter(x => x.amount > 0).sort((a,b) => a.date < b.date ? 1 : -1);
+  const pays = allPays.slice(0, 12);
   const payRows = pays.map(x => {
     const p = patient(x.pid);
     return `<tr>
@@ -1205,7 +1206,7 @@ function viewPackages(){
           <table class="table">
             <thead><tr>
               <th>المريض</th><th>الباقة</th><th>الاستخدام</th>
-              <th class="num">القيمة</th><th class="num">مدفوع</th><th class="num">متبقي</th>
+              <th class="num">قبل الضريبة</th><th class="num">مدفوع</th><th class="num">متبقي</th>
               <th>الفاتورة</th><th>الحالة</th>
             </tr></thead>
             <tbody>${packRows}</tbody>
@@ -1213,7 +1214,7 @@ function viewPackages(){
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">${pays.length} دفعة</span></div>
+        <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">آخر ${pays.length} من ${allPays.length} دفعة</span></div>
         <div class="card-body flush t-wrap">
           <table class="table">
             <thead><tr><th>التاريخ</th><th>المريض</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الطريقة</th></tr></thead>
@@ -1329,8 +1330,10 @@ function invoiceHTML(inv){
 }
 
 function viewInvoices(){
-  const inv = invoice(state.inv) || INVOICES[0];
-  const rows = INVOICES.map(i => {
+  const inv = invoice(state.inv) || INVOICES[INVOICES.length - 1];
+  let list = INVOICES.slice().reverse().slice(0, 14);
+  if (!list.includes(inv)) list = [inv, ...list];
+  const rows = list.map(i => {
     const c = invCalc(i);
     const p = patient(i.pid);
     return `<tr class="click${i.no === inv.no ? " sel" : ""}" data-go="invoices:${i.no}">
@@ -1360,7 +1363,7 @@ function viewInvoices(){
   <div class="inv-grid">
     <div>${invoiceHTML(inv)}</div>
     <div class="card">
-      <div class="card-head"><h3>كل الفواتير</h3><span class="hint">ديسمبر 2026</span></div>
+      <div class="card-head"><h3>كل الفواتير</h3><span class="hint">آخر ${list.length} من ${INVOICES.length}</span></div>
       <div class="card-body flush t-wrap">
         <table class="table">
           <thead><tr><th>الرقم</th><th>المريض</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead>
