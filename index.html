@@ -360,6 +360,7 @@ select.picker{
   .sidebar{
     position:sticky;top:0;height:auto;flex-direction:row;align-items:center;
     padding:8px 10px;gap:8px;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line);
+    scrollbar-width:none;
   }
   .brand{padding:0 4px 0 2px;gap:8px;flex:none}
   .brand-mark{width:30px;height:30px;border-radius:9px;font-size:13px}
@@ -369,6 +370,7 @@ select.picker{
   .nav-btn span.lbl{display:inline}
   .nav-badge{display:none}
   .side-foot{display:none}
+  .sidebar::-webkit-scrollbar{display:none}
   .topbar{position:static;padding:9px 14px;gap:8px}
   .topbar h1{font-size:13.5px}
   .topbar .sub{display:none}
