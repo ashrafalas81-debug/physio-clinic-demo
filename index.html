@@ -4,438 +4,267 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مركز النور للعلاج الطبيعي — نظام إدارة العيادة</title>
-<meta name="description" content="نظام إدارة عيادة علاج طبيعي: جدول اليوم، ملفات المرضى، الباقات والمدفوعات، الفواتير، والتقرير الشهري.">
+<meta name="theme-color" content="#0f766e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --accent:#0f766e;
-  --accent-ink:#0b5b55;
-  --accent-tint:#e6f3f1;
-  --ink:#0f172a;
-  --ink-2:#334155;
-  --muted:#64748b;
-  --line:#e4e8ee;
-  --line-soft:#eef1f5;
-  --bg:#f5f7f9;
+  --accent-soft:#e9f4f2;
+  --ink:#111827;
+  --ink-2:#374151;
+  --muted:#6b7280;
+  --line:#e6e9ee;
+  --bg:#f7f8fa;
   --card:#ffffff;
-  --green:#15803d; --green-bg:#e8f6ec;
-  --amber:#a16207; --amber-bg:#fdf4e3;
-  --blue:#1d4ed8;  --blue-bg:#e9eefe;
-  --red:#b91c1c;   --red-bg:#fdeaea;
-  --grey:#475569;  --grey-bg:#eef1f5;
-  --r:12px;
-  --shadow:0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03);
+  --green:#15803d; --green-bg:#e9f7ee;
+  --amber:#a16207; --amber-bg:#fdf5e5;
+  --red:#b91c1c;   --red-bg:#fdecea;
+  --grey:#4b5563;  --grey-bg:#eef0f3;
+  --r:16px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
-  font-size:13.5px; line-height:1.6; color:var(--ink);
-  background:var(--bg);
+  font-size:16px; line-height:1.7; color:var(--ink); background:var(--bg);
   -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.35}
-button{font-family:inherit}
-.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
-.mono{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.tiny{font-size:11px}
-.nowrap{white-space:nowrap}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.3}
+p{margin:0}
+a{color:inherit;text-decoration:none}
 
-/* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
-
-.sidebar{
-  position:sticky;top:0;height:100vh;z-index:30;
-  display:flex;flex-direction:column;
-  padding:16px 12px 12px;background:#fff;
-  border-inline-end:1px solid var(--line);
+/* ---------- الهيكل ---------- */
+.app{display:flex;min-height:100vh}
+.side{
+  width:264px;flex:none;background:var(--card);border-inline-end:1px solid var(--line);
+  padding:28px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
 }
-.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
-.brand-mark{
-  width:36px;height:36px;border-radius:10px;flex:none;
-  background:var(--accent);color:#fff;display:grid;place-items:center;
-  font-weight:800;font-size:15px;letter-spacing:-.5px;
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 24px}
+.brand .mark{
+  width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;
 }
-.brand-name{font-weight:800;font-size:13.5px}
-.brand-sub{font-size:10.5px;color:var(--muted);margin-top:-2px}
-
-.nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
-.nav-btn{
-  display:flex;align-items:center;gap:9px;width:100%;
-  padding:9px 10px;border:0;border-radius:9px;background:transparent;
-  color:var(--ink-2);font-size:13px;font-weight:600;text-align:start;cursor:pointer;
-  transition:background .12s;
+.brand .name{font-size:17px;font-weight:800;line-height:1.35}
+.brand .sub{font-size:13px;color:var(--muted);line-height:1.4}
+.nav{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.nav a{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;
+  font-size:17px;color:var(--ink-2);font-weight:600;
 }
-.nav-btn:hover{background:#f3f6f8}
-.nav-btn.active{background:var(--accent-tint);color:var(--accent-ink)}
-.nav-btn svg{flex:none;width:17px;height:17px}
-.nav-badge{
-  margin-inline-start:auto;font-size:11px;font-weight:700;
-  background:#eef1f5;color:var(--ink-2);border-radius:999px;padding:0 7px;line-height:18px;
-}
-.nav-btn.active .nav-badge{background:#fff;color:var(--accent-ink)}
-
-.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line-soft)}
-.who{display:flex;align-items:center;gap:9px;padding:6px 6px}
-.who-av{
-  width:30px;height:30px;border-radius:50%;background:#eef1f5;color:var(--ink-2);
-  display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;
-}
-.who-name{font-size:12.5px;font-weight:700}
-.who-role{font-size:10.5px;color:var(--muted);margin-top:-2px}
+.nav a svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:#f3f5f7}
+.nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.side-foot{margin-top:auto;padding:0 8px}
 .demo-tag{
-  display:inline-block;margin:8px 6px 0;font-size:10.5px;color:var(--muted);
-  background:#f3f6f8;border:1px solid var(--line-soft);border-radius:6px;padding:2px 7px;
+  display:inline-block;font-size:13px;font-weight:700;color:var(--amber);
+  background:var(--amber-bg);border-radius:999px;padding:6px 12px;
 }
 
-.main{min-width:0;display:flex;flex-direction:column}
-.topbar{
-  position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;gap:14px;
-  padding:11px 20px;background:rgba(255,255,255,.94);
-  backdrop-filter:saturate(1.2) blur(6px);
-  border-bottom:1px solid var(--line);
-}
-.topbar h1{font-size:15px;font-weight:800}
-.topbar .sub{font-size:11.5px;color:var(--muted);margin-top:-2px}
-.topbar-end{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
-.date-chip{
-  display:flex;align-items:center;gap:7px;
-  border:1px solid var(--line);border-radius:9px;padding:5px 10px;
-  font-size:12px;font-weight:600;color:var(--ink-2);background:#fff;
-}
-.date-chip svg{width:15px;height:15px;color:var(--accent)}
-.pill-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
+.main{flex:1;min-width:0;padding:40px 44px 64px}
+.wrap{max-width:1080px}
 
-.content{padding:16px 20px 40px;min-width:0}
-.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.page-head h2{font-size:17px}
-.page-head .desc{font-size:12px;color:var(--muted);margin-top:1px}
-.page-head .actions{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- العناوين ---------- */
+.h1{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:16px;color:var(--muted);margin-top:6px}
+.block{margin-top:36px}
+.h2{font-size:20px;font-weight:800;margin-bottom:14px}
 
-/* ---------- primitives ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.card-head{
-  display:flex;align-items:center;gap:10px;
-  padding:11px 14px;border-bottom:1px solid var(--line-soft);
-}
-.card-head h3{font-size:13.5px}
-.card-head .hint{font-size:11.5px;color:var(--muted);font-weight:500}
-.card-head .end{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
-.card-body{padding:14px}
-.card-body.tight{padding:10px 14px}
-.card-body.flush{padding:0}
+/* ---------- الأرقام ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.stat .label{display:block;font-size:16px;color:var(--muted);margin-bottom:10px}
+.stat .value{font-size:42px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.stat .unit{font-size:16px;color:var(--muted);margin-inline-start:6px;font-weight:600}
 
-.btn{
-  display:inline-flex;align-items:center;gap:6px;
-  border:1px solid var(--line);background:#fff;color:var(--ink-2);
-  border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;
-}
-.btn:hover{background:#f8fafb}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-ink)}
-.btn.ghost{background:transparent;border-color:transparent;color:var(--accent-ink)}
-.btn.ghost:hover{background:var(--accent-tint)}
-.btn svg{width:14px;height:14px}
-.btn[disabled]{opacity:.5;cursor:default}
+/* ---------- قائمة قصيرة ---------- */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.list a{display:flex;align-items:center;gap:18px;padding:18px 24px;border-top:1px solid var(--line)}
+.list a:first-child{border-top:0}
+.list a:hover{background:var(--accent-soft)}
+.list .t{font-size:17px;font-weight:800;color:var(--accent);min-width:62px}
+.list .n{font-size:17px;font-weight:600;flex:1}
+.list .s{font-size:15px;color:var(--muted)}
 
-.badge{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;line-height:19px;
-  white-space:nowrap;
+/* ---------- الجداول ---------- */
+.table{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{
+  display:grid;align-items:center;gap:18px;padding:18px 24px;
+  border-top:1px solid var(--line);font-size:16px;
 }
-.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
-.b-done{background:var(--green-bg);color:var(--green)}
-.b-wait{background:var(--amber-bg);color:var(--amber)}
-.b-arr{background:var(--blue-bg);color:var(--blue)}
-.b-noshow{background:var(--red-bg);color:var(--red)}
-.b-up{background:var(--grey-bg);color:var(--grey)}
-.b-paid{background:var(--green-bg);color:var(--green)}
-.b-part{background:var(--amber-bg);color:var(--amber)}
-.b-due{background:var(--red-bg);color:var(--red)}
-.b-soft{background:#eef1f5;color:var(--ink-2)}
+.row:first-child{border-top:0}
+.row.head{background:#fbfcfd;color:var(--muted);font-size:15px;font-weight:700}
+a.row:hover{background:var(--accent-soft)}
+.row .who{font-weight:700}
+.row .num{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.row .money{font-weight:700;font-variant-numeric:tabular-nums}
+.m-sub{display:none}
 
-.grid{display:grid;gap:12px}
-.grid.split{grid-template-columns:minmax(0,1fr) 300px}
-.grid.split.wide{grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr)}
-.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.row{display:flex;align-items:center;gap:8px}
-.spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.stack{display:flex;flex-direction:column;gap:8px}
+/* أعمدة كل شاشة */
+.t-appt{grid-template-columns:96px 1fr 1.3fr 130px}
+.t-pat{grid-template-columns:1.2fr 1.5fr 1fr 110px}
+.t-inv{grid-template-columns:150px 1fr 120px 110px}
+.t-pay{grid-template-columns:1.2fr 1.4fr 120px 110px}
 
-table.table{width:100%;border-collapse:collapse;font-size:12.5px}
-table.table th{
-  text-align:start;font-size:11px;font-weight:700;color:var(--muted);
-  padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fbfcfd;
+/* ---------- شرائح الحالة ---------- */
+.pill{
+  display:inline-block;font-size:14px;font-weight:700;border-radius:999px;
+  padding:5px 12px;text-align:center;white-space:nowrap;
 }
-table.table td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
-table.table tr:last-child td{border-bottom:0}
-table.table tbody tr.click{cursor:pointer}
-table.table tbody tr.click:hover{background:#f8fafb}
-table.table tbody tr.sel{background:var(--accent-tint)}
-td.num,th.num{text-align:left;font-variant-numeric:tabular-nums}
-.t-wrap{overflow-x:auto}
-.t-wrap table.table{min-width:560px}
-.t-wrap.narrow table.table{min-width:0}
-.t-wrap.narrow table.table th,.t-wrap.narrow table.table td{padding:8px 7px}
-.t-wrap.narrow table.table th{font-size:10.5px}
+.pill.green{color:var(--green);background:var(--green-bg)}
+.pill.amber{color:var(--amber);background:var(--amber-bg)}
+.pill.red{color:var(--red);background:var(--red-bg)}
+.pill.grey{color:var(--grey);background:var(--grey-bg)}
+.pill.accent{color:var(--accent);background:var(--accent-soft)}
+.row .pill{justify-self:start}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
-/* KPI */
-.kpi{padding:12px 14px}
-.kpi .k-label{font-size:11.5px;color:var(--muted);font-weight:600}
-.kpi .k-value{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-top:2px}
-.kpi .k-value small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
-.kpi .k-foot{font-size:11px;color:var(--muted);margin-top:2px}
-.kpi.accent{background:var(--accent);border-color:var(--accent);color:#fff}
-.kpi.accent .k-label,.kpi.accent .k-foot,.kpi.accent .k-value small{color:rgba(255,255,255,.82)}
+/* ---------- رجوع ---------- */
+.back{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--muted);font-weight:600;margin-bottom:18px}
+.back:hover{color:var(--accent)}
 
-/* progress */
-.bar{height:7px;border-radius:999px;background:#edf1f4;overflow:hidden}
-.bar>span{display:block;height:100%;border-radius:999px;background:var(--accent)}
-.bar.thin{height:5px}
-.bar.green>span{background:#16a34a}
-.bar.amber>span{background:#d97706}
-</style>
-<style>
-/* ---------- schedule ---------- */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chip{
-  display:flex;align-items:center;gap:7px;
-  background:#fff;border:1px solid var(--line);border-radius:10px;
-  padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-2);
-}
-.chip b{font-size:14px;font-weight:800;color:var(--ink)}
-.chip .dot{width:7px;height:7px;border-radius:50%}
+/* ---------- لوحة ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.panel + .panel{margin-top:20px}
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:20px}
 
-.appt-list{display:flex;flex-direction:column}
-.appt{
-  display:grid;grid-template-columns:66px minmax(0,1fr) 130px 118px 26px;
-  align-items:center;gap:12px;
-  padding:10px 14px;border-bottom:1px solid var(--line-soft);
-  cursor:pointer;transition:background .12s;
-}
-.appt:last-child{border-bottom:0}
-.appt:hover{background:#f8fafb}
-.appt-time{
-  font-size:12.5px;font-weight:800;color:var(--ink);
-  border-inline-start:3px solid var(--accent);padding-inline-start:8px;
-}
-.appt-time .ampm{font-size:10px;font-weight:600;color:var(--muted);margin-inline-start:3px}
-.appt-name{font-size:13px;font-weight:700}
-.appt-meta{font-size:11.5px;color:var(--muted);margin-top:-1px}
-.appt-therap{font-size:12px;color:var(--ink-2)}
-.appt-go{color:#cbd5e1;font-size:16px;text-align:center}
-.appt:hover .appt-go{color:var(--accent)}
+/* ---------- خطة العلاج ---------- */
+.phase{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0}
+.phase .pn{font-size:16px;font-weight:600;width:200px;flex:none}
+.bar{flex:1;height:8px;background:#eef0f3;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.phase .pv{font-size:15px;color:var(--muted);width:78px;text-align:left;flex:none;font-variant-numeric:tabular-nums}
 
-.util-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.util-row:last-child{margin-bottom:0}
-.util-top{display:flex;justify-content:space-between;font-size:12px}
-.util-top b{font-weight:700}
+/* ---------- الفاتورة ---------- */
+.inv{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:34px 34px 30px}
+.inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.inv-top .cname{font-size:20px;font-weight:800}
+.inv-top .cmeta{font-size:15px;color:var(--muted);margin-top:4px}
+.inv-no{text-align:left}
+.inv-no .lbl{font-size:15px;color:var(--muted)}
+.inv-no .val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.inv-pat{display:flex;gap:40px;padding:22px 0;font-size:16px}
+.inv-pat .k{font-size:15px;color:var(--muted)}
+.inv-pat .v{font-weight:700}
+.inv-table{width:100%;border-collapse:collapse;margin-top:6px}
+.inv-table th{font-size:15px;color:var(--muted);font-weight:700;text-align:right;padding:12px 0;border-bottom:1px solid var(--line)}
+.inv-table td{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.inv-table .c{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-tot{display:flex;justify-content:flex-end;padding-top:22px}
+.inv-tot table{border-collapse:collapse;min-width:280px}
+.inv-tot td{padding:7px 0;font-size:16px}
+.inv-tot td.k{color:var(--muted);padding-inline-end:28px}
+.inv-tot td.v{text-align:left;font-variant-numeric:tabular-nums;font-weight:600}
+.inv-tot tr.big td{font-size:19px;font-weight:800;border-top:1px solid var(--line);padding-top:12px}
+.inv-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.inv-foot .muted{font-size:15px;color:var(--muted)}
+.stamp{font-size:17px;font-weight:800;border-radius:10px;padding:8px 18px;transform:rotate(-2deg)}
+.stamp.paid{color:var(--green);background:var(--green-bg);border:2px solid var(--green)}
+.stamp.due{color:var(--red);background:var(--red-bg);border:2px solid var(--red)}
 
-/* ---------- patient ---------- */
-.pt-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.pt-av{
-  width:52px;height:52px;border-radius:14px;flex:none;
-  background:var(--accent-tint);color:var(--accent-ink);
-  display:grid;place-items:center;font-weight:800;font-size:17px;
-}
-.pt-id{font-size:11px;color:var(--muted)}
-.pt-name{font-size:17px;font-weight:800}
-.pt-facts{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--ink-2)}
-.pt-facts span b{font-weight:700;color:var(--ink)}
-.dx-chip{
-  display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;
-  border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;color:var(--ink-2);
-}
-.pain{display:flex;align-items:center;gap:10px;min-width:180px}
-.pain-num{font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px}
-.pain-scale{display:flex;gap:3px}
-.pain-scale i{width:13px;height:8px;border-radius:2px;background:#e6ebf0;display:block}
-.pain-scale i.on{background:#ef4444}
-.pain-scale i.on.mid{background:#f59e0b}
-.pain-scale i.on.low{background:#16a34a}
+/* ---------- الحسابات ---------- */
+.fin{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.fin .line{display:flex;justify-content:space-between;padding:13px 0;font-size:17px;border-top:1px solid var(--line)}
+.fin .line:first-child{border-top:0}
+.fin .line .v{font-variant-numeric:tabular-nums;font-weight:700}
+.fin .line.total{border-top:2px solid var(--ink);margin-top:6px;padding-top:18px;font-size:20px;font-weight:800}
+.fin .line.total .v{font-size:26px;color:var(--accent)}
+.fin .note{font-size:15px;color:var(--muted);margin-top:14px;line-height:1.9}
+.divider{height:1px;background:var(--line);margin:44px 0}
+.sum{display:flex;gap:28px;flex-wrap:wrap;font-size:16px;color:var(--muted);margin-top:14px}
+.sum b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
 
-.phase{padding:9px 0;border-bottom:1px dashed var(--line-soft)}
-.phase:last-child{border-bottom:0;padding-bottom:0}
-.phase-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
-.phase-name{font-size:12.5px;font-weight:700}
-.phase-count{font-size:11px;color:var(--muted);margin-inline-start:auto;font-weight:600}
-.phase.done .phase-name{color:var(--muted)}
-.soap{border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#fcfdfd}
-.soap:last-child{margin-bottom:0}
-.soap-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.soap-date{font-size:11px;font-weight:700;color:var(--ink-2)}
-.soap-who{font-size:10.5px;color:var(--muted);margin-inline-start:auto}
-.soap-body{font-size:12px;color:var(--ink-2)}
-.soap-body b{color:var(--ink);font-weight:700}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
-.kv:last-child{border-bottom:0}
-.kv .k{color:var(--muted)}
-.kv .v{font-weight:700}
+/* ---------- الجوال ---------- */
+.mhead{display:none}
+.tabbar{display:none}
 
-select.picker{
-  font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);
-  background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;
-  max-width:100%;
+@media (max-width:1100px){
+  .stats{grid-template-columns:repeat(2,1fr)}
 }
-
-/* ---------- invoice ---------- */
-.inv-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:12px;align-items:start}
-.inv{
-  background:#fff;border:1px solid var(--line);border-radius:var(--r);
-  padding:22px 24px;box-shadow:var(--shadow);position:relative;
-}
-.inv-top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;
-  padding-bottom:14px;border-bottom:2px solid var(--accent);flex-wrap:wrap}
-.inv-clinic{display:flex;gap:11px;align-items:flex-start}
-.inv-logo{
-  width:42px;height:42px;border-radius:11px;background:var(--accent);color:#fff;
-  display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;
-}
-.inv-cname{font-size:15px;font-weight:800}
-.inv-cmeta{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:2px}
-.inv-title{text-align:end}
-.inv-title h3{font-size:19px;letter-spacing:-.4px}
-.inv-no{font-size:12.5px;font-weight:700;color:var(--accent-ink);margin-top:2px}
-.inv-dates{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
-.inv-parties{display:flex;gap:20px;justify-content:space-between;padding:14px 0;flex-wrap:wrap}
-.inv-to{font-size:12.5px;line-height:1.75}
-.inv-to .lbl{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.2px}
-.inv-to .nm{font-size:14px;font-weight:800}
-.inv-items{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
-.inv-items th{
-  background:var(--accent-tint);color:var(--accent-ink);font-size:11px;font-weight:700;
-  padding:8px 10px;text-align:start;
-}
-.inv-items td{padding:9px 10px;border-bottom:1px solid var(--line-soft)}
-.inv-items tr:last-child td{border-bottom:0}
-.inv-totals{display:flex;justify-content:flex-start;margin-top:12px}
-.inv-totals table{min-width:270px;font-size:12.5px}
-.inv-totals td{padding:6px 0}
-.inv-totals td:last-child{text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
-.inv-totals tr.grand td{border-top:1px solid var(--line);padding-top:9px;font-size:15px;font-weight:800}
-.inv-totals tr.grand td:last-child{color:var(--accent-ink)}
-.inv-totals tr.bal td{color:var(--red);font-weight:800}
-.inv-stamp{
-  position:absolute;inset-inline-start:26px;bottom:64px;
-  border:3px solid;border-radius:8px;padding:5px 14px;
-  font-size:15px;font-weight:800;letter-spacing:1px;
-  transform:rotate(-9deg);opacity:.85;pointer-events:none;
-}
-.st-paid{color:#15803d;border-color:#15803d}
-.st-part{color:#a16207;border-color:#a16207}
-.st-due{color:#b91c1c;border-color:#b91c1c}
-.inv-foot{
-  margin-top:20px;padding-top:10px;border-top:1px solid var(--line-soft);
-  font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
-.inv-note{background:#fbfcfd;border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px;font-size:11.5px;color:var(--ink-2);margin-top:12px}
-
-/* ---------- chart ---------- */
-.chart{display:flex;align-items:flex-end;gap:10px;direction:ltr;padding:6px 2px 0}
-.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-.chart .v{font-size:10.5px;font-weight:700;color:var(--ink-2);direction:ltr;white-space:nowrap}
-.chart .track{width:100%;display:flex;align-items:flex-end;height:132px}
-.chart .b{width:100%;border-radius:6px 6px 0 0;background:#cfe3e0}
-.chart .col.now .b{background:var(--accent)}
-.chart .m{font-size:11px;color:var(--muted);font-weight:600}
-.chart .col.now .m{color:var(--accent-ink);font-weight:800}
-
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
-.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:5px}
-
-/* ---------- responsive ---------- */
-@media (max-width:1080px){
-  .inv-grid{grid-template-columns:minmax(0,1fr)}
-  .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:900px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .sidebar{
-    position:sticky;top:0;height:auto;flex-direction:row;align-items:center;
-    padding:8px 10px;gap:8px;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line);
-    scrollbar-width:none;
-  }
-  .brand{padding:0 4px 0 2px;gap:8px;flex:none}
-  .brand-mark{width:30px;height:30px;border-radius:9px;font-size:13px}
-  .brand-text{display:none}
-  .nav{flex-direction:row;gap:4px;margin:0;flex:none}
-  .nav-btn{padding:7px 10px;font-size:12px;white-space:nowrap}
-  .nav-btn span.lbl{display:inline}
-  .nav-badge{display:none}
-  .side-foot{display:none}
-  .sidebar::-webkit-scrollbar{display:none}
-  .topbar{position:static;padding:9px 14px;gap:8px}
-  .topbar h1{font-size:13.5px}
-  .topbar .sub{display:none}
-  .content{padding:12px 12px 32px}
-  .page-head h2{font-size:15.5px}
-  .appt{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:10px 12px}
-  .appt-therap{display:none}
-  .appt-go{display:none}
-  .g-3,.g-2,.grid.split,.grid.split.wide{grid-template-columns:minmax(0,1fr)}
-  .inv{padding:16px 14px}
-  .inv-stamp{position:static;display:inline-block;margin-top:12px;transform:rotate(-4deg)}
-}
-@media (max-width:560px){
-  .g-4{grid-template-columns:minmax(0,1fr)}
-  .inv-items th,.inv-items td{padding:7px 6px;font-size:11.5px}
-  .inv-totals table{min-width:0;width:100%}
-  .kpi .k-value{font-size:19px}
-  .inv-title{text-align:start}
-}
-@media print{
-  .sidebar,.topbar,.no-print{display:none!important}
+@media (max-width:860px){
+  .side{display:none}
   .app{display:block}
-  .content{padding:0}
-  body{background:#fff}
-  .inv{border:0;box-shadow:none;padding:0}
-  .inv-grid{display:block}
+  .main{padding:0 16px 96px}
+  .wrap{max-width:none}
+  .mhead{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:24px;
+  }
+  .mhead .name{font-size:17px;font-weight:800}
+  .mhead .sub{font-size:13px;margin-top:2px}
+  .h1{font-size:27px}
+  .stats{gap:14px;margin-top:24px}
+  .stat{padding:20px 18px}
+  .stat .value{font-size:34px}
+  .block{margin-top:28px}
+  .divider{margin:32px 0}
+  .tabbar{
+    display:flex;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--card);
+    border-top:1px solid var(--line);padding:8px 4px 10px;
+  }
+  .tabbar a{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px;border-radius:10px;
+  }
+  .tabbar a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a.on{color:var(--accent);background:var(--accent-soft)}
+  /* الجداول على الجوال */
+  .row{padding:16px 18px;gap:12px;font-size:16px}
+  .row.head{display:none}
+  .m-sub{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+  .t-appt{grid-template-columns:58px 1fr auto}
+  .t-appt .sess{display:none}
+  .t-pat{grid-template-columns:1fr auto}
+  .t-pat .dx,.t-pat .doc{display:none}
+  .t-inv{grid-template-columns:1fr auto auto}
+  .t-inv .no{display:none}
+  .t-pay{grid-template-columns:1fr auto auto}
+  .t-pay .role{display:none}
+  .list a{padding:16px 18px;gap:12px}
+  .list .s{display:none}
+  .inv{padding:24px 20px}
+  .inv-top{flex-direction:column;gap:14px}
+  .inv-no{text-align:right}
+  .inv-pat{gap:24px;flex-wrap:wrap}
+  .inv-table th:nth-child(2),.inv-table td:nth-child(2){display:none}
+  .phase .pn{width:auto;flex:1;font-size:15px}
+  .phase .pv{width:64px}
 }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+
+  <aside class="side">
     <div class="brand">
-      <div class="brand-mark">ن</div>
-      <div class="brand-text">
-        <div class="brand-name">مركز النور</div>
-        <div class="brand-sub">للعلاج الطبيعي</div>
+      <div class="mark">ن</div>
+      <div>
+        <div class="name">مركز النور للعلاج الطبيعي</div>
+        <div class="sub">فرع فوة — كفر الشيخ</div>
       </div>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="side-foot">
-      <div class="who">
-        <div class="who-av">س ع</div>
-        <div>
-          <div class="who-name">سارة عبد الرحمن</div>
-          <div class="who-role">مديرة العيادة</div>
-        </div>
-      </div>
-      <span class="demo-tag">نسخة عرض تجريبية</span>
-    </div>
+    <div class="side-foot"><span class="demo-tag">نسخة عرض تجريبية</span></div>
   </aside>
-  <div class="main">
-    <header class="topbar">
+
+  <main class="main">
+    <div class="mhead">
       <div>
-        <h1>مركز النور للعلاج الطبيعي</h1>
+        <div class="name">مركز النور للعلاج الطبيعي</div>
         <div class="sub">فرع فوة — كفر الشيخ</div>
       </div>
-      <div class="topbar-end">
-        <div class="date-chip" id="dateChip"></div>
-      </div>
-    </header>
-    <main class="content" id="view"></main>
-  </div>
+      <span class="demo-tag">نسخة تجريبية</span>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
 </div>
+
+<nav class="tabbar" id="tabbar"></nav>
+
 <script>
+
 /* =======================================================================
    نظام إدارة عيادة علاج طبيعي — عرض تجريبي (بيانات وهمية)
    كل الأرقام محسوبة من المصفوفات تحت، فتتطابق الشاشات مع بعضها.
@@ -754,978 +583,329 @@ const COSTS = [
   { k: "تسويق وإعلانات",           v: 1500 },
   { k: "تأمين المسؤولية الطبية",   v: 600  }
 ];
+
 </script>
 <script>
-/* =========================== أدوات مساعدة =========================== */
-const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-const DAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
-function parseISO(s){ const [y,m,d] = s.split("-").map(Number); return {y,m,d}; }
-function fmtDate(s){ const {y,m,d} = parseISO(s); return `${d} ${MONTHS_AR[m-1]} ${y}`; }
-function fmtDateShort(s){ const {y,m,d} = parseISO(s); return `${d} ${MONTHS_AR[m-1]}`; }
-function weekdayOf(s){ const {y,m,d} = parseISO(s); return DAYS_AR[new Date(Date.UTC(y,m-1,d)).getUTCDay()]; }
-function money(n){ return Math.round(n).toLocaleString("en-US"); }
-function cur(n){ return money(n) + " " + CONFIG.currency; }
-function to12(t){
-  const [h,m] = t.split(":").map(Number);
-  const suffix = h < 12 ? "ص" : "م";
-  const hh = h % 12 === 0 ? 12 : h % 12;
-  return `<span class="num">${hh}:${String(m).padStart(2,"0")}</span><span class="ampm">${suffix}</span>`;
-}
-function initials(name){ const p = name.trim().split(/\s+/); return (p[0][0] + " " + (p[1] ? p[1][0] : "")).trim(); }
-function patient(id){ return PATIENTS.find(p => p.id === id); }
-function therapist(id){ return TH[id]; }
-function pct(a,b){ return b ? Math.round(a / b * 100) : 0; }
+/* =======================================================================
+   واجهة مبسّطة: خمس شاشات، كل شاشة فكرة واحدة.
+   ======================================================================= */
 
-/* حساب الفاتورة */
-function invCalc(inv){
-  const lines = inv.items.map(it => ({ ...it, amount: it.qty * it.unit }));
-  const subtotal = lines.reduce((s,l) => s + l.amount, 0);
-  const vat = Math.round(subtotal * CONFIG.vat);
-  const total = subtotal + vat;
-  const paid = PAYMENTS.filter(p => p.inv === inv.no).reduce((s,p) => s + p.amount, 0);
-  const balance = Math.max(0, total - paid);
-  const status = paid <= 0 ? "due" : (balance === 0 ? "paid" : "part");
-  return { lines, subtotal, vat, total, paid, balance, status };
-}
-function invoice(no){ return INVOICES.find(i => i.no === no); }
+const nf = n => Number(n).toLocaleString('en-US');
+const money = n => nf(n) + ' ' + CONFIG.currency;
+const TODAY = 'السبت 19 ديسمبر 2026';
 
-/* مجاميع الشاشات */
-function monthRevenue(){
-  const prefix = CONFIG.demoDate.slice(0,7);
-  return PAYMENTS.filter(p => p.date.startsWith(prefix)).reduce((s,p) => s + p.amount, 0);
-}
-function outstandingTotal(){ return INVOICES.reduce((s,i) => s + invCalc(i).balance, 0); }
-function sessionsThisMonth(){ return MONTH_SESSIONS_BY_TYPE.reduce((s,x) => s + x.n, 0); }
-
-/* الرواتب والأرباح */
-function staffRows(){
-  return STAFF.map(s => {
-    const sessions = s.th ? sessionsOf(s.th) : 0;
-    const perAmt = sessions * s.per;
-    const gross = s.base + perAmt + s.bonus;
-    const ded = s.ins + s.adv;
-    return { ...s, sessions, perAmt, gross, ded, net: gross - ded };
-  });
-}
-function payrollTotal(){ return staffRows().reduce((a,b) => a + b.net, 0); }
-function payrollPaid(){ return staffRows().filter(r => r.status === "paid").reduce((a,b) => a + b.net, 0); }
-function payrollPending(){ return staffRows().filter(r => r.status !== "paid").reduce((a,b) => a + b.net, 0); }
-function costTotal(){ return COSTS.reduce((a,b) => a + b.v, 0); }
-function netProfit(){ return monthRevenue() - payrollTotal() - costTotal(); }
-function profitMargin(){ const r = monthRevenue(); return r ? Math.round(netProfit() / r * 100) : 0; }
-
-/* =========================== أيقونات =========================== */
 const ICON = {
-  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
-  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>',
-  pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M7 7V5.5A1.5 1.5 0 0 1 8.5 4h7A1.5 1.5 0 0 1 17 5.5V7"/></svg>',
-  inv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14l-3-2-3 2-3-2-4 2V3z"/><path d="M9 9h6M9 13h6"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 9V3h10v6M7 19H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
-  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg>',
-  trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg>',
-  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>'
+  overview:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/>',
+  appts:'<rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  patients:'<circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><path d="M17 8.6a3 3 0 0 1 0 5.4"/><path d="M18.5 20c0-2.1-.7-3.8-2-4.9"/>',
+  invoices:'<path d="M6.5 3h7l4 4v14h-11z"/><path d="M13.5 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
+  accounts:'<rect x="3" y="6" width="18" height="13" rx="2.6"/><path d="M3 10.5h18"/><circle cx="16.6" cy="15" r="1.1"/>'
 };
 
-/* =========================== الحالة =========================== */
-const state = { route: "schedule", pid: "P-1042", inv: null };
-
-const NAV = [
-  { id: "schedule", label: "جدول اليوم",         icon: "cal",    badge: () => APPOINTMENTS.length },
-  { id: "patient",  label: "ملف المريض",         icon: "user",   badge: null },
-  { id: "packages", label: "الباقات والمدفوعات", icon: "pack",   badge: () => PATIENTS.filter(p => p.pack.used < p.pack.total).length },
-  { id: "invoices", label: "الفواتير",           icon: "inv",    badge: () => INVOICES.filter(i => invCalc(i).balance > 0).length },
-  { id: "payroll",  label: "الرواتب",            icon: "wallet", badge: () => staffRows().filter(r => r.status !== "paid").length },
-  { id: "profit",   label: "المصاريف والأرباح",  icon: "trend",  badge: null },
-  { id: "report",   label: "التقرير الشهري",     icon: "chart",  badge: null }
+const SECTIONS = [
+  { k:'overview', t:'نظرة عامة' },
+  { k:'appts',    t:'المواعيد' },
+  { k:'patients', t:'المرضى' },
+  { k:'invoices', t:'الفواتير' },
+  { k:'accounts', t:'الحسابات' }
 ];
 
-/* =========================== التنقل =========================== */
-function go(route, opts){
-  state.route = route;
-  if (opts && opts.pid) state.pid = opts.pid;
-  if (opts && opts.inv) state.inv = opts.inv;
-  location.hash = `#/${route}${opts && opts.pid ? "/" + opts.pid : ""}${opts && opts.inv ? "/" + opts.inv : ""}`;
-  render();
-}
-function readHash(){
-  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-  if (!parts.length) return;
-  const [r, a] = parts;
-  if (["schedule","patient","packages","invoices","payroll","profit","report"].includes(r)) state.route = r;
-  if (r === "patient" && a) state.pid = a;
-  if (r === "invoices" && a) state.inv = a;
-}
+/* ---------- حسابات مشتركة ---------- */
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const grossOf = inv => sum(inv.items, it => it.qty * it.unit);
+const totalOf = inv => Math.round(grossOf(inv) * (1 + CONFIG.vat));
+const paidTotal = () => sum(INVOICES, i => i.paid);
+const dueList = () => INVOICES.filter(i => i.paid < totalOf(i));
+const dueTotal = () => sum(dueList(), i => totalOf(i) - i.paid);
+const netStaff = s => s.base + (s.th ? s.per * sessionsOf(s.th) : 0) + s.bonus - s.ins - s.adv;
+const payrollTotal = () => sum(STAFF, netStaff);
+const costsTotal = () => sum(COSTS, c => c.v);
+const sessionsTotal = () => sum(MONTH_SESSIONS_BY_TYPE, x => x.n);
+const netProfit = () => paidTotal() - payrollTotal() - costsTotal();
+const negMoney = n => `<span class="ltr">−${nf(n)}</span> ${CONFIG.currency}`;
+const pct = () => Math.round(netProfit() / paidTotal() * 100);
+const byId = id => PATIENTS.find(p => p.id === id);
+const thName = id => TH[id] ? TH[id].name : '';
 
-function renderNav(){
-  document.getElementById("nav").innerHTML = NAV.map(n => {
-    const b = n.badge ? n.badge() : null;
-    return `<button class="nav-btn${state.route === n.id ? " active" : ""}" data-nav="${n.id}">
-      ${ICON[n.icon]}<span class="lbl">${n.label}</span>
-      ${b ? `<span class="nav-badge">${b}</span>` : ""}
-    </button>`;
-  }).join("");
-  document.querySelectorAll("[data-nav]").forEach(el => {
-    el.addEventListener("click", () => {
-      if (el.dataset.nav === "invoices") go("invoices", { inv: state.inv });
-      else if (el.dataset.nav === "patient") go("patient", { pid: state.pid });
-      else go(el.dataset.nav);
-    });
-  });
-}
-
-function render(){
-  document.getElementById("dateChip").innerHTML =
-    `${ICON.clock}<span>${weekdayOf(CONFIG.demoDate)} ${fmtDate(CONFIG.demoDate)}</span>
-     <span class="pill-dot" title="مفتوح"></span>`;
-  renderNav();
-  const view = document.getElementById("view");
-  const map = { schedule: viewSchedule, patient: viewPatient, packages: viewPackages, invoices: viewInvoices, payroll: viewPayroll, profit: viewProfit, report: viewReport };
-  view.innerHTML = (map[state.route] || viewSchedule)();
-  bind();
-  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-}
-function bind(){
-  document.querySelectorAll("[data-go]").forEach(el => {
-    el.addEventListener("click", () => {
-      const [r, id] = el.dataset.go.split(":");
-      if (r === "patient") go("patient", { pid: id });
-      else if (r === "invoices") go("invoices", { inv: id });
-      else go(r);
-    });
-  });
-  const picker = document.getElementById("ptPicker");
-  if (picker) picker.addEventListener("change", e => go("patient", { pid: e.target.value }));
-  document.querySelectorAll("[data-print]").forEach(el => el.addEventListener("click", () => window.print()));
-}
-
-/* =========================== 1) جدول اليوم =========================== */
-const STATUS = {
-  done:     { label: "تم",         cls: "b-done",   dot: "#16a34a" },
-  waiting:  { label: "في الانتظار", cls: "b-wait",   dot: "#d97706" },
-  arrived:  { label: "وصل",         cls: "b-arr",    dot: "#2563eb" },
-  noshow:   { label: "لم يحضر",     cls: "b-noshow", dot: "#dc2626" },
-  upcoming: { label: "قادم",        cls: "b-up",     dot: "#64748b" }
+const ST = {
+  done:    { t:'تمت',        c:'green'  },
+  arrived: { t:'وصل',        c:'accent' },
+  waiting: { t:'في الانتظار', c:'amber'  },
+  noshow:  { t:'لم يحضر',    c:'red'    },
+  upcoming:{ t:'لم تبدأ',    c:'grey'   }
 };
-function statusBadge(s){
-  const t = STATUS[s];
-  return `<span class="badge ${t.cls}"><span class="dot"></span>${t.label}</span>`;
+
+/* ---------- التنقل ---------- */
+function navHTML(){
+  return SECTIONS.map(s =>
+    `<a href="#/${s.k}" data-k="${s.k}"><svg viewBox="0 0 24 24">${ICON[s.k]}</svg><span>${s.t}</span></a>`
+  ).join('');
 }
+document.getElementById('nav').innerHTML = navHTML();
+document.getElementById('tabbar').innerHTML = navHTML();
 
-function viewSchedule(){
-  const counts = Object.keys(STATUS).map(k => ({
-    k, label: STATUS[k].label, dot: STATUS[k].dot,
-    n: APPOINTMENTS.filter(a => a.status === k).length
-  }));
-  const doneCount = counts.find(c => c.k === "done").n;
-
-  const rows = APPOINTMENTS.map(a => {
-    const p = patient(a.pid);
-    return `<div class="appt" data-go="patient:${p.id}">
-      <div class="appt-time">${to12(a.time)}</div>
-      <div>
-        <div class="appt-name">${p.name}</div>
-        <div class="appt-meta"><span class="num">${p.id}</span> · ${a.type} · ${a.dur} دقيقة</div>
-      </div>
-      <div class="appt-therap">${therapist(a.th).name}</div>
-      <div>${statusBadge(a.status)}</div>
-      <div class="appt-go">‹</div>
-    </div>`;
-  }).join("");
-
-  const util = THERAPISTS.map(t => {
-    const list = APPOINTMENTS.filter(a => a.th === t.id);
-    const done = list.filter(a => a.status === "done").length;
-    return `<div class="util-row">
-      <div class="util-top"><span>${t.name}</span><b>${done}/${list.length}</b></div>
-      <div class="bar"><span style="width:${pct(done, list.length)}%"></span></div>
-      <div class="tiny muted">${t.role} · ${t.room}</div>
-    </div>`;
-  }).join("");
-
-  const alerts = [];
-  const noShow = APPOINTMENTS.filter(a => a.status === "noshow");
-  noShow.forEach(a => alerts.push({
-    txt: `${patient(a.pid).name} لم يحضر موعد ${to12(a.time)} — يُفضّل إعادة الجدولة.`,
-    go: `patient:${a.pid}`
-  }));
-  PATIENTS.forEach(p => {
-    const inv = invoiceByKey(p.pack.key);
-    const c = invCalc(inv);
-    if (c.balance > 0) alerts.push({
-      txt: `${p.name}: متبقي ${cur(c.balance)} على الفاتورة ${inv.no}.`,
-      go: `invoices:${inv.no}`
-    });
+function markActive(sec){
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => {
+    a.classList.toggle('on', a.dataset.k === sec);
   });
+}
 
+/* ---------- الشاشات ---------- */
+function stat(label, value, unit){
+  return `<div class="stat"><span class="label">${label}</span><span class="value">${value}</span><span class="unit">${unit}</span></div>`;
+}
+
+function viewOverview(){
+  const next = APPOINTMENTS.filter(a => a.status === 'upcoming').slice(0, 3);
   return `
-  <div class="page-head">
-    <div>
-      <h2>جدول اليوم</h2>
-      <div class="desc">${weekdayOf(CONFIG.demoDate)} ${fmtDate(CONFIG.demoDate)} · ${APPOINTMENTS.length} موعد · ${THERAPISTS.length} أخصائيين</div>
-    </div>
-    <div class="actions">
-      <button class="btn" data-print>${ICON.print} طباعة الجدول</button>
-    </div>
+  <h1 class="h1">نظرة عامة</h1>
+  <p class="sub">${TODAY} · أرقام شهر ديسمبر</p>
+  <div class="stats">
+    ${stat('إيراد الشهر', nf(paidTotal()), CONFIG.currency)}
+    ${stat('صافي الربح', nf(netProfit()), CONFIG.currency)}
+    ${stat('جلسات الشهر', nf(sessionsTotal()), 'جلسة')}
+    ${stat('متأخرات', nf(dueTotal()), CONFIG.currency)}
   </div>
-
-  <div class="chips">
-    <div class="chip"><span class="dot" style="background:var(--accent)"></span> إجمالي المواعيد <b>${APPOINTMENTS.length}</b></div>
-    ${counts.map(c => `<div class="chip"><span class="dot" style="background:${c.dot}"></span> ${c.label} <b>${c.n}</b></div>`).join("")}
-  </div>
-
-  <div class="grid split">
-    <div class="card">
-      <div class="card-head">
-        <h3>المواعيد</h3>
-        <span class="hint">اضغط على أي موعد لفتح ملف المريض</span>
-      </div>
-      <div class="appt-list">${rows}</div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>إشغال الأخصائيين</h3><span class="hint">مكتمل / إجمالي</span></div>
-        <div class="card-body">${util}</div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>محتاج متابعة</h3></div>
-        <div class="card-body tight">
-          ${alerts.map((a,i) => `<div class="kv" style="cursor:pointer" data-go="${a.go}">
-            <span class="k" style="color:var(--ink-2);font-size:12px">${a.txt}</span>
-          </div>`).join("")}
-        </div>
-      </div>
+  <div class="block">
+    <h2 class="h2">الجلسات القادمة النهاردة</h2>
+    <div class="list">
+      ${next.map(a => {
+        const p = byId(a.pid);
+        return `<a href="#/patients/${p.id}">
+          <span class="t">${a.time}</span>
+          <span class="n">${p.name}</span>
+          <span class="s">${a.type}</span>
+        </a>`;
+      }).join('')}
     </div>
   </div>`;
 }
 
-/* =========================== 2) ملف المريض =========================== */
-function viewPatient(){
-  const p = patient(state.pid) || PATIENTS[0];
-  const packUsed = p.pack.used, packTotal = p.pack.total;
-  const inv = invoiceByKey(p.pack.key);
-  const c = invCalc(inv);
-  const doneTotal = p.plan.reduce((s,x) => s + x[0], 0);
-  const allTotal = p.plan.reduce((s,x) => s + x[1], 0);
-  const current = p.plan.findIndex(x => x[0] < x[1]);
-
-  const phases = p.plan.map((x,i) => {
-    const [d,t] = x;
-    const complete = d >= t;
-    return `<div class="phase${complete ? " done" : ""}">
-      <div class="phase-top">
-        <span class="phase-name">${i+1}. ${PHASES[i]}</span>
-        ${i === current ? '<span class="badge b-arr">المرحلة الحالية</span>' : ""}
-        ${complete ? '<span class="badge b-done">مكتملة</span>' : ""}
-        <span class="phase-count">${d}/${t} جلسة</span>
-      </div>
-      <div class="bar thin"><span style="width:${pct(d,t)}%"></span></div>
-    </div>`;
-  }).join("");
-
-  const painBars = Array.from({length:10}, (_,i) => {
-    const on = i < p.pain;
-    const cls = p.pain >= 7 ? "" : (p.pain >= 4 ? " mid" : " low");
-    return `<i class="${on ? "on" + cls : ""}"></i>`;
-  }).join("");
-
-  const notes = p.notes.map(n => `
-    <div class="soap">
-      <div class="soap-head">
-        <span class="soap-date num">${fmtDate(n.d)}</span>
-        <span class="badge b-soft">${therapist(n.th).name}</span>
-        <span class="soap-who">ملاحظة جلسة</span>
-      </div>
-      <div class="soap-body">
-        <b>شكوى:</b> ${n.s}<br>
-        <b>ملاحظة موضوعية:</b> ${n.o}<br>
-        <b>تقييم:</b> ${n.a}<br>
-        <b>خطة:</b> ${n.p}
-      </div>
-    </div>`).join("");
-
-  const options = PATIENTS.map(x => `<option value="${x.id}"${x.id === p.id ? " selected" : ""}>${x.name} — ${x.dxShort}</option>`).join("");
-
+function viewAppts(){
+  const done = APPOINTMENTS.filter(a => a.status === 'done').length;
   return `
-  <div class="page-head">
-    <div>
-      <h2>ملف المريض</h2>
-      <div class="desc">السجل الطبي وخطة الجلسات</div>
-    </div>
-    <div class="actions">
-      <select class="picker" id="ptPicker">${options}</select>
-      <button class="btn" data-print>${ICON.print} طباعة</button>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:12px">
-    <div class="card-body">
-      <div class="pt-head">
-        <div class="pt-av">${initials(p.name)}</div>
-        <div style="min-width:0">
-          <div class="pt-id"><span class="num">${p.id}</span> · بداية العلاج ${fmtDate(p.since)}</div>
-          <div class="pt-name">${p.name}</div>
-          <div class="pt-facts">
-            <span><b>${p.age}</b> سنة</span>
-            <span>${p.sex}</span>
-            <span>ت: <b class="num">${p.phone}</b></span>
-            <span>${p.city}</span>
-            <span>الأخصائي: <b>${therapist(p.th).name}</b></span>
-          </div>
-          <div style="margin-top:8px"><span class="dx-chip">التشخيص: ${p.dx}</span></div>
-        </div>
-        <div style="margin-inline-start:auto" class="pain">
-          <div>
-            <div class="tiny muted">درجة الألم</div>
-            <div class="pain-num">${p.pain}<span class="small muted" style="font-size:12px;font-weight:600"> / 10</span></div>
-          </div>
-          <div>
-            <div class="pain-scale">${painBars}</div>
-            <div class="tiny muted" style="margin-top:4px">${p.pain >= 7 ? "ألم شديد" : p.pain >= 4 ? "ألم متوسط" : "ألم خفيف"}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid split wide">
-    <div class="stack">
-      <div class="card">
-        <div class="card-head">
-          <h3>خطة الجلسات</h3>
-          <span class="hint">${doneTotal} من ${allTotal} جلسة مكتملة</span>
-          <span class="end badge b-soft">${pct(doneTotal, allTotal)}%</span>
-        </div>
-        <div class="card-body">
-          <div class="bar" style="margin-bottom:12px"><span style="width:${pct(doneTotal, allTotal)}%"></span></div>
-          ${phases}
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>ملاحظات الجلسات (SOAP)</h3><span class="hint">${p.notes.length} ملاحظة</span></div>
-        <div class="card-body">${notes}</div>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>الباقة والمدفوعات</h3></div>
-        <div class="card-body">
-          <div class="kv"><span class="k">الباقة</span><span class="v">${packTotal} جلسات</span></div>
-          <div class="kv"><span class="k">جلسات مستخدمة</span><span class="v">${packUsed}</span></div>
-          <div class="kv"><span class="k">جلسات متبقية</span><span class="v">${packTotal - packUsed}</span></div>
-          <div style="margin:8px 0 10px"><div class="bar"><span style="width:${pct(packUsed, packTotal)}%"></span></div></div>
-          <div class="kv"><span class="k">قيمة الباقة</span><span class="v num">${cur(c.total)}</span></div>
-          <div class="kv"><span class="k">المدفوع</span><span class="v num" style="color:var(--green)">${cur(c.paid)}</span></div>
-          <div class="kv"><span class="k">المتبقي</span><span class="v num" style="color:${c.balance > 0 ? "var(--red)" : "var(--green)"}">${cur(c.balance)}</span></div>
-          <div class="kv"><span class="k">الفاتورة</span><span class="v"><a href="#/invoices/${inv.no}" data-go="invoices:${inv.no}" style="color:var(--accent-ink);text-decoration:none;font-weight:700" class="num">${inv.no}</a></span></div>
-          <div style="margin-top:10px">
-            ${c.status === "paid" ? '<span class="badge b-paid"><span class="dot"></span>مدفوعة بالكامل</span>'
-              : c.status === "part" ? '<span class="badge b-part"><span class="dot"></span>مدفوعة جزئيًا</span>'
-              : '<span class="badge b-due"><span class="dot"></span>غير مدفوعة</span>'}
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>الشكوى الحالية</h3></div>
-        <div class="card-body"><div style="font-size:12.5px;color:var(--ink-2);line-height:1.85">${p.complaint}</div></div>
-      </div>
-    </div>
-  </div>`;
-}
-</script>
-<script>
-/* =========================== 3) الباقات والمدفوعات =========================== */
-function viewPackages(){
-  const rows = PATIENTS.map(p => {
-    const inv = invoiceByKey(p.pack.key);
-    const c = invCalc(inv);
-    const active = p.pack.used < p.pack.total;
-    return { p, inv, c, active };
-  }).sort((a,b) => (b.active - a.active) || b.c.balance - a.c.balance);
-
-  const activeCount = rows.filter(r => r.active).length;
-  const remainSessions = rows.reduce((s,r) => s + (r.p.pack.total - r.p.pack.used), 0);
-  const paidSum = rows.reduce((s,r) => s + r.c.paid, 0);
-  const dueSum = rows.reduce((s,r) => s + r.c.balance, 0);
-
-  const packRows = rows.map(r => `
-    <tr class="click" data-go="patient:${r.p.id}">
-      <td>
-        <div style="font-weight:700">${r.p.name}</div>
-        <div class="tiny muted"><span class="num">${r.p.id}</span> · ${r.p.dxShort}</div>
-      </td>
-      <td class="nowrap">${r.p.pack.total} جلسات</td>
-      <td style="min-width:120px">
-        <div class="tiny muted" style="margin-bottom:3px">${r.p.pack.used} / ${r.p.pack.total}</div>
-        <div class="bar thin"><span style="width:${pct(r.p.pack.used, r.p.pack.total)}%"></span></div>
-      </td>
-      <td class="num nowrap">${money(r.c.total)}</td>
-      <td class="num nowrap" style="color:var(--green)">${money(r.c.paid)}</td>
-      <td class="num nowrap" style="color:${r.c.balance > 0 ? "var(--red)" : "var(--muted)"};font-weight:700">${money(r.c.balance)}</td>
-      <td>${r.c.status === "paid" ? '<span class="badge b-paid">مدفوعة</span>'
-          : r.c.status === "part" ? '<span class="badge b-part">جزئي</span>'
-          : '<span class="badge b-due">غير مدفوعة</span>'}</td>
-      <td>${r.active ? '<span class="badge b-arr">نشطة</span>' : '<span class="badge b-soft">مكتملة</span>'}</td>
-    </tr>`).join("");
-
-  const allPays = PAYMENTS.filter(x => x.amount > 0).sort((a,b) => a.date < b.date ? 1 : -1);
-  const pays = allPays.slice(0, 12);
-  const payRows = pays.map(x => {
-    const p = patient(x.pid);
-    return `<tr>
-      <td class="num nowrap">${fmtDate(x.date)}</td>
-      <td>${p.name}</td>
-      <td class="num"><span class="tiny muted">${x.inv}</span></td>
-      <td class="num nowrap" style="font-weight:700">${money(x.amount)}</td>
-      <td><span class="badge b-soft">${x.method}</span></td>
-    </tr>`;
-  }).join("");
-
-  const methods = {};
-  allPays.forEach(x => methods[x.method] = (methods[x.method] || 0) + x.amount);
-  const methodTotal = Object.values(methods).reduce((s,v) => s + v, 0);
-  const methodBars = Object.entries(methods).sort((a,b) => b[1]-a[1]).map(([k,v]) => `
-    <div class="util-row">
-      <div class="util-top"><span>${k}</span><b class="num">${money(v)}</b></div>
-      <div class="bar thin"><span style="width:${pct(v, methodTotal)}%"></span></div>
-    </div>`).join("");
-
-  return `
-  <div class="page-head">
-    <div>
-      <h2>الباقات والمدفوعات</h2>
-      <div class="desc">${rows.length} باقة · ${activeCount} نشطة · كل المبالغ بـ${CONFIG.currency} شامل ${Math.round(CONFIG.vat*100)}% ضريبة في الفاتورة</div>
-    </div>
-    <div class="actions"><button class="btn" data-print>${ICON.print} طباعة</button></div>
-  </div>
-
-  <div class="grid g-4" style="margin-bottom:12px">
-    <div class="card kpi"><div class="k-label">باقات نشطة</div><div class="k-value">${activeCount}</div><div class="k-foot">من إجمالي ${rows.length} باقة</div></div>
-    <div class="card kpi"><div class="k-label">جلسات متبقية</div><div class="k-value">${remainSessions} <small>جلسة</small></div><div class="k-foot">على مستوى كل الباقات</div></div>
-    <div class="card kpi"><div class="k-label">محصّل من الباقات</div><div class="k-value">${money(paidSum)} <small>${CONFIG.currency}</small></div><div class="k-foot">إجمالي المدفوع</div></div>
-    <div class="card kpi accent"><div class="k-label">متبقي على الباقات</div><div class="k-value">${money(dueSum)} <small>${CONFIG.currency}</small></div><div class="k-foot">مستحق على العملاء</div></div>
-  </div>
-
-  <div class="card" style="margin-bottom:12px">
-    <div class="card-head"><h3>الباقات</h3><span class="hint">اضغط على أي باقة لفتح ملف المريض</span></div>
-    <div class="card-body flush t-wrap">
-      <table class="table">
-        <thead><tr>
-          <th>المريض</th><th>الباقة</th><th>الاستخدام</th>
-          <th class="num">الإجمالي</th><th class="num">مدفوع</th><th class="num">متبقي</th>
-          <th>الفاتورة</th><th>الحالة</th>
-        </tr></thead>
-        <tbody>${packRows}</tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="grid split">
-    <div class="card">
-      <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">آخر ${pays.length} من ${allPays.length} دفعة</span></div>
-      <div class="card-body flush t-wrap narrow">
-        <table class="table">
-          <thead><tr><th>التاريخ</th><th>المريض</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الطريقة</th></tr></thead>
-          <tbody>${payRows}</tbody>
-        </table>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>طرق الدفع</h3><span class="hint">ديسمبر</span></div>
-        <div class="card-body">${methodBars}</div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>ملاحظة</h3></div>
-        <div class="card-body">
-          <div style="font-size:12px;color:var(--ink-2);line-height:1.8">
-            كل باقة مرتبطة بفاتورة ضريبية واحدة، والمدفوع يُخصم منها مباشرة.
-            الباقة بتخلص لما الجلسات تستهلك، وممكن تجديدها بفاتورة جديدة.
-          </div>
-        </div>
-      </div>
+  <h1 class="h1">المواعيد</h1>
+  <p class="sub">${TODAY} · ${APPOINTMENTS.length} موعد · ${done} خلصوا</p>
+  <div class="block">
+    <div class="table">
+      <div class="row head t-appt"><span>الوقت</span><span>المريض</span><span>الجلسة</span><span>الحالة</span></div>
+      ${APPOINTMENTS.map(a => {
+        const p = byId(a.pid), s = ST[a.status];
+        return `<a class="row t-appt" href="#/patients/${p.id}">
+          <span class="num">${a.time}</span>
+          <span class="who">${p.name}<span class="m-sub">${a.type}</span></span>
+          <span class="sess">${a.type}</span>
+          <span class="pill ${s.c}">${s.t}</span>
+        </a>`;
+      }).join('')}
     </div>
   </div>`;
 }
 
-/* =========================== 4) الفواتير =========================== */
-function invoiceHTML(inv){
-  const p = patient(inv.pid);
-  const c = invCalc(inv);
-  const payRow = PAYMENTS.find(x => x.inv === inv.no && x.amount > 0);
-  const vatPct = Math.round(CONFIG.vat * 100);
-
-  const lines = c.lines.map(l => `
-    <tr>
-      <td>${l.desc}</td>
-      <td class="num" style="text-align:left">${l.qty}</td>
-      <td class="num" style="text-align:left">${money(l.unit)}</td>
-      <td class="num" style="text-align:left;font-weight:700">${money(l.amount)}</td>
-    </tr>`).join("");
-
-  const stamp = c.status === "paid" ? '<div class="inv-stamp st-paid">مدفوعة</div>'
-    : c.status === "part" ? '<div class="inv-stamp st-part">مدفوعة جزئيًا</div>'
-    : '<div class="inv-stamp st-due">غير مدفوعة</div>';
-
+function viewPatients(){
   return `
-  <div class="inv">
-    <div class="inv-top">
-      <div class="inv-clinic">
-        <div class="inv-logo">ن</div>
-        <div>
-          <div class="inv-cname">${CONFIG.clinic.name}</div>
-          <div class="inv-cmeta">${CONFIG.clinic.address}<br>
-            ت: <span class="num">${CONFIG.clinic.phone}</span> · موبايل: <span class="num">${CONFIG.clinic.mobile}</span><br>
-            الرقم الضريبي: <span class="num">${CONFIG.clinic.taxId}</span></div>
-        </div>
-      </div>
-      <div class="inv-title">
-        <h3>فاتورة</h3>
-        <div class="inv-no num">${inv.no}</div>
-        <div class="inv-dates">تاريخ الإصدار: <span class="num">${fmtDate(inv.date)}</span><br>
-          تاريخ الاستحقاق: <span class="num">${fmtDate(inv.date)}</span></div>
-      </div>
+  <h1 class="h1">المرضى</h1>
+  <p class="sub">${PATIENTS.length} مريض مسجل · اضغط على أي اسم تفتح ملفه</p>
+  <div class="block">
+    <div class="table">
+      <div class="row head t-pat"><span>الاسم</span><span>التشخيص</span><span>الأخصائي</span><span>باقي جلسات</span></div>
+      ${PATIENTS.map(p => {
+        const left = p.pack.total - p.pack.used;
+        return `<a class="row t-pat" href="#/patients/${p.id}">
+          <span class="who">${p.name}<span class="m-sub">${p.dxShort}</span></span>
+          <span class="num">${p.dxShort}</span>
+          <span class="num">${thName(p.th)}</span>
+          <span class="num">${left} من ${p.pack.total}</span>
+        </a>`;
+      }).join('')}
     </div>
+  </div>`;
+}
 
-    <div class="inv-parties">
-      <div class="inv-to">
-        <div class="lbl">فاتورة إلى</div>
-        <div class="nm">${p.name}</div>
-        رقم الملف: <span class="num">${p.id}</span><br>
-        <span class="num">${p.phone}</span> · ${p.city}
-      </div>
-      <div class="inv-to">
-        <div class="lbl">طريقة الدفع</div>
-        ${payRow ? payRow.method : "لم تُسدد بعد"}
-        <div class="lbl" style="margin-top:6px">حالة السداد</div>
-        ${c.status === "paid" ? '<span class="badge b-paid"><span class="dot"></span>مدفوعة بالكامل</span>'
-          : c.status === "part" ? '<span class="badge b-part"><span class="dot"></span>مدفوعة جزئيًا</span>'
-          : '<span class="badge b-due"><span class="dot"></span>غير مدفوعة</span>'}
-      </div>
+function viewPatient(id){
+  const p = byId(id);
+  if (!p) return viewPatients();
+  const left = p.pack.total - p.pack.used;
+  const note = p.notes[0];
+  return `
+  <a class="back" href="#/patients">→ كل المرضى</a>
+  <h1 class="h1">${p.name}</h1>
+  <p class="sub">${p.age} سنة · ${p.sex} · <span class="ltr">${p.phone}</span> · ${thName(p.th)}</p>
+
+  <div class="block">
+    <div class="panel">
+      <h2 class="h2" style="margin-bottom:8px">التشخيص</h2>
+      <p style="font-size:18px;font-weight:700">${p.dx}</p>
+      <p style="font-size:16px;color:var(--muted);margin-top:8px">${p.complaint}</p>
     </div>
+  </div>
 
-    <table class="inv-items">
-      <thead><tr>
-        <th>البيان</th><th style="width:64px;text-align:left">الكمية</th>
-        <th style="width:96px;text-align:left">السعر</th><th style="width:104px;text-align:left">الإجمالي</th>
-      </tr></thead>
-      <tbody>${lines}</tbody>
-    </table>
+  <div class="duo">
+    ${stat('درجة الألم', p.pain, 'من 10')}
+    ${stat('باقي في الباقة', left, 'من ' + p.pack.total + ' جلسات')}
+  </div>
 
-    <div class="inv-totals">
-      <table>
-        <tr><td>الإجمالي قبل الضريبة</td><td>${money(c.subtotal)}</td></tr>
-        <tr><td>ضريبة القيمة المضافة (${vatPct}%)</td><td>${money(c.vat)}</td></tr>
-        <tr class="grand"><td>الإجمالي</td><td>${money(c.total)} ${CONFIG.currency}</td></tr>
-        <tr><td>المدفوع</td><td>${money(c.paid)}</td></tr>
-        <tr class="bal"><td>المتبقي</td><td>${money(c.balance)}</td></tr>
-      </table>
+  <div class="block">
+    <h2 class="h2">خطة العلاج</h2>
+    <div class="panel">
+      ${p.plan.map((ph, i) => `
+        <div class="phase">
+          <span class="pn">${PHASES[i]}</span>
+          <span class="bar"><i style="width:${Math.round(ph[0] / ph[1] * 100)}%"></i></span>
+          <span class="pv">${ph[0]} من ${ph[1]}</span>
+        </div>`).join('')}
     </div>
+  </div>
 
-    <div class="inv-note">
-      ${c.status === "paid" ? "تم سداد الفاتورة بالكامل. شكرًا لتعاملكم معنا."
-        : c.status === "part" ? `تم سداد جزء من الفاتورة، والمتبقي ${cur(c.balance)} يُسدد قبل الجلسة القادمة.`
-        : "الفاتورة غير مسددة، يُرجى السداد عند أول جلسة."}
+  <div class="block">
+    <h2 class="h2">آخر ملاحظة — ${note.d}</h2>
+    <div class="panel">
+      <p style="font-size:17px">${note.p}</p>
+      <p style="font-size:15px;color:var(--muted);margin-top:10px">التقييم: ${note.a}</p>
     </div>
-
-    <div class="inv-foot">
-      <span>${CONFIG.clinic.name} — ${CONFIG.clinic.hours}</span>
-      <span>فاتورة صادرة إلكترونيًا</span>
-    </div>
-    ${stamp}
   </div>`;
 }
 
 function viewInvoices(){
-  const inv = invoice(state.inv) || INVOICES[INVOICES.length - 1];
-  let list = INVOICES.slice().reverse().slice(0, 14);
-  if (!list.includes(inv)) list = [inv, ...list];
-  const rows = list.map(i => {
-    const c = invCalc(i);
-    const p = patient(i.pid);
-    return `<tr class="click${i.no === inv.no ? " sel" : ""}" data-go="invoices:${i.no}">
-      <td class="num nowrap" style="font-weight:700">${i.no}</td>
-      <td class="nowrap">
-        <div style="font-weight:600">${p.name}</div>
-        <div class="tiny muted num">${fmtDateShort(i.date)}</div>
-      </td>
-      <td class="num nowrap">${money(c.total)}</td>
-      <td>${c.status === "paid" ? '<span class="badge b-paid">مدفوعة</span>'
-        : c.status === "part" ? '<span class="badge b-part">جزئي</span>'
-        : '<span class="badge b-due">غير مدفوعة</span>'}</td>
-    </tr>`;
-  }).join("");
-
-  const dueCount = INVOICES.filter(i => invCalc(i).balance > 0).length;
-
+  const list = INVOICES.slice().reverse();
   return `
-  <div class="page-head">
-    <div>
-      <h2>الفواتير</h2>
-      <div class="desc">${INVOICES.length} فاتورة في ديسمبر · ${dueCount} عليها مبالغ متبقية</div>
-    </div>
-    <div class="actions"><button class="btn" data-print>${ICON.print} طباعة الفاتورة</button></div>
-  </div>
-
-  <div class="inv-grid">
-    <div>${invoiceHTML(inv)}</div>
-    <div class="card">
-      <div class="card-head"><h3>كل الفواتير</h3><span class="hint">آخر ${list.length} من ${INVOICES.length}</span></div>
-      <div class="card-body flush t-wrap narrow">
-        <table class="table">
-          <thead><tr><th>الرقم</th><th>المريض</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
+  <h1 class="h1">الفواتير</h1>
+  <p class="sub">${INVOICES.length} فاتورة في ديسمبر · ${nf(paidTotal())} ${CONFIG.currency} محصّل · ${nf(dueTotal())} ${CONFIG.currency} متأخر</p>
+  <div class="block">
+    <div class="table">
+      <div class="row head t-inv"><span>الفاتورة</span><span>المريض</span><span>الإجمالي</span><span>الحالة</span></div>
+      ${list.map(inv => {
+        const p = byId(inv.pid), t = totalOf(inv), full = inv.paid >= t;
+        return `<a class="row t-inv" href="#/invoices/${inv.no}">
+          <span class="num">${inv.no}<span class="m-sub">${p.name}</span></span>
+          <span class="who">${p.name}</span>
+          <span class="money">${money(t)}</span>
+          <span class="pill ${full ? 'green' : 'amber'}">${full ? 'مدفوعة' : 'متبقي'}</span>
+        </a>`;
+      }).join('')}
     </div>
   </div>`;
 }
 
-/* =========================== 5) التقرير الشهري =========================== */
-function viewReport(){
-  const rev = monthRevenue();
-  const due = outstandingTotal();
-  const sessions = sessionsThisMonth();
-  const collectRate = Math.round(rev / (rev + due) * 100);
-
-  const series = MONTH_SERIES.map(x => ({ m: x.m, v: x.v === null ? rev : x.v }));
-  const max = Math.max(...series.map(x => x.v));
-
-  const bars = series.map((x, i) => {
-    const isNow = i === series.length - 1;
-    const h = Math.max(6, Math.round(x.v / max * 100));
-    return `<div class="col${isNow ? " now" : ""}">
-      <div class="v">${money(x.v)}</div>
-      <div class="track"><div class="b" style="height:${h}%"></div></div>
-      <div class="m">${x.m}</div>
-    </div>`;
-  }).join("");
-
-  const typeMax = Math.max(...MONTH_SESSIONS_BY_TYPE.map(x => x.n));
-  const typeRows = MONTH_SESSIONS_BY_TYPE.map(x => `
-    <div class="util-row">
-      <div class="util-top"><span>${x.k}</span><b>${x.n}</b></div>
-      <div class="bar thin"><span style="width:${pct(x.n, typeMax)}%"></span></div>
-    </div>`).join("");
-
-  const thRows = MONTH_SESSIONS_BY_TH.map(x => `
-    <div class="util-row">
-      <div class="util-top"><span>${therapist(x.k).name}</span><b>${x.n}</b></div>
-      <div class="bar thin"><span style="width:${pct(x.n, sessions)}%"></span></div>
-      <div class="tiny muted">${therapist(x.k).role}</div>
-    </div>`).join("");
-
-  const dueRows = INVOICES
-    .map(i => ({ i, c: invCalc(i) }))
-    .filter(x => x.c.balance > 0)
-    .sort((a,b) => b.c.balance - a.c.balance)
-    .map(({ i, c }) => {
-      const p = patient(i.pid);
-      const days = Math.round((new Date(CONFIG.demoDate) - new Date(i.date)) / 86400000);
-      return `<tr class="click" data-go="invoices:${i.no}">
-        <td><div style="font-weight:600">${p.name}</div><div class="tiny muted num">${i.no}</div></td>
-        <td class="num nowrap">${fmtDateShort(i.date)}</td>
-        <td class="num nowrap muted">${days} يوم</td>
-        <td class="num nowrap" style="font-weight:700;color:var(--red)">${money(c.balance)}</td>
-      </tr>`;
-    }).join("");
-
-  const todayDone = APPOINTMENTS.filter(a => a.status === "done").length;
-
+function viewInvoice(no){
+  const inv = invoiceByNo(no);
+  if (!inv) return viewInvoices();
+  const p = byId(inv.pid);
+  const gross = grossOf(inv), total = totalOf(inv), vat = total - gross;
+  const rest = total - inv.paid, full = rest <= 0;
   return `
-  <div class="page-head">
-    <div>
-      <h2>التقرير الشهري</h2>
-      <div class="desc">ديسمبر 2026 — حتى ${fmtDate(CONFIG.demoDate)}</div>
-    </div>
-    <div class="actions"><button class="btn" data-print>${ICON.print} طباعة التقرير</button></div>
-  </div>
-
-  <div class="grid g-4" style="margin-bottom:12px">
-    <div class="card kpi accent">
-      <div class="k-label">إيراد الشهر (محصّل)</div>
-      <div class="k-value">${money(rev)} <small>${CONFIG.currency}</small></div>
-      <div class="k-foot">من ${PAYMENTS.filter(x => x.amount > 0).length} دفعة مسجلة</div>
-    </div>
-    <div class="card kpi">
-      <div class="k-label">عدد الجلسات</div>
-      <div class="k-value">${sessions} <small>جلسة</small></div>
-      <div class="k-foot">${todayDone} منها مكتملة اليوم</div>
-    </div>
-    <div class="card kpi">
-      <div class="k-label">نسبة التحصيل</div>
-      <div class="k-value">${collectRate}<small>%</small></div>
-      <div class="k-foot">محصّل مقابل مستحق</div>
-    </div>
-    <div class="card kpi">
-      <div class="k-label">المتأخرات</div>
-      <div class="k-value">${money(due)} <small>${CONFIG.currency}</small></div>
-      <div class="k-foot">${INVOICES.filter(i => invCalc(i).balance > 0).length} فواتير عليها رصيد</div>
-    </div>
-  </div>
-
-  <div class="grid split wide" style="margin-bottom:12px">
-    <div class="card">
-      <div class="card-head"><h3>الإيراد المحصّل — آخر 6 شهور</h3><span class="hint">${CONFIG.currency}</span></div>
-      <div class="card-body">
-        <div class="chart">${bars}</div>
-        <div class="legend" style="margin-top:10px">
-          <span><i style="background:var(--accent)"></i>ديسمبر (الشهر الحالي)</span>
-          <span><i style="background:#cfe3e0"></i>شهور سابقة</span>
-        </div>
+  <a class="back" href="#/invoices">→ كل الفواتير</a>
+  <div class="inv">
+    <div class="inv-top">
+      <div>
+        <div class="cname">${CONFIG.clinic.name}</div>
+        <div class="cmeta">${CONFIG.clinic.address}</div>
+        <div class="cmeta"><span class="ltr">${CONFIG.clinic.phone}</span> · س.ت <span class="ltr">${CONFIG.clinic.taxId}</span></div>
+      </div>
+      <div class="inv-no">
+        <div class="lbl">فاتورة رقم</div>
+        <div class="val">${inv.no}</div>
+        <div class="lbl" style="margin-top:6px">${inv.date}</div>
       </div>
     </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>الجلسات حسب النوع</h3><span class="hint">${sessions} جلسة</span></div>
-        <div class="card-body">${typeRows}</div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>الجلسات حسب الأخصائي</h3></div>
-        <div class="card-body">${thRows}</div>
-      </div>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="card-head"><h3>أرصدة متأخرة</h3><span class="hint">إجمالي ${cur(due)}</span></div>
-    <div class="card-body flush t-wrap">
-      <table class="table">
-        <thead><tr><th>المريض / الفاتورة</th><th class="num">التاريخ</th><th class="num">عمر الدين</th><th class="num">المتبقي</th></tr></thead>
-        <tbody>${dueRows}</tbody>
+    <div class="inv-pat">
+      <div><div class="k">المريض</div><div class="v">${p.name}</div></div>
+      <div><div class="k">التليفون</div><div class="v"><span class="ltr">${p.phone}</span></div></div>
+      <div><div class="k">الأخصائي</div><div class="v">${thName(p.th)}</div></div>
+    </div>
+
+    <table class="inv-table">
+      <thead><tr><th>البيان</th><th>الكمية</th><th class="c">السعر</th><th class="c">الإجمالي</th></tr></thead>
+      <tbody>
+        ${inv.items.map(it => `<tr>
+          <td>${it.desc}</td>
+          <td>${it.qty}</td>
+          <td class="c">${nf(it.unit)}</td>
+          <td class="c">${nf(it.qty * it.unit)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+
+    <div class="inv-tot">
+      <table>
+        <tr><td class="k">الإجمالي قبل الضريبة</td><td class="v">${money(gross)}</td></tr>
+        <tr><td class="k">ضريبة القيمة المضافة ${Math.round(CONFIG.vat * 100)}٪</td><td class="v">${money(vat)}</td></tr>
+        <tr class="big"><td class="k">الإجمالي</td><td class="v">${money(total)}</td></tr>
+        <tr><td class="k">المدفوع</td><td class="v">${money(inv.paid)}</td></tr>
+        <tr><td class="k">${full ? 'الباقي' : 'المتبقي'}</td><td class="v">${money(rest)}</td></tr>
       </table>
     </div>
-  </div>`;
-}
 
-
-/* =========================== 5) الرواتب =========================== */
-function viewPayroll(){
-  const rows = staffRows();
-  const total = payrollTotal(), paid = payrollPaid(), pending = payrollPending();
-  const insSum = rows.reduce((a,b) => a + b.ins, 0);
-  const advSum = rows.reduce((a,b) => a + b.adv, 0);
-
-  const body = rows.map(r => `
-    <tr>
-      <td>
-        <div style="font-weight:700">${r.name}</div>
-        <div class="tiny muted">${r.role}</div>
-      </td>
-      <td class="num nowrap">${money(r.base)}</td>
-      <td class="num nowrap">
-        ${r.per > 0 ? `${money(r.perAmt)}` : "—"}
-        ${r.per > 0 ? `<div class="tiny muted">${r.sessions} جلسة × ${r.per}</div>` : ""}
-      </td>
-      <td class="num nowrap">${r.bonus ? money(r.bonus) : "—"}</td>
-      <td class="num nowrap" style="color:var(--red)">${r.ded ? "-" + money(r.ded) : "—"}</td>
-      <td class="num nowrap" style="font-weight:800">${money(r.net)}</td>
-      <td>${r.status === "paid" ? '<span class="badge b-paid"><span class="dot"></span>مدفوع</span>'
-        : '<span class="badge b-wait"><span class="dot"></span>لم يُصرف</span>'}</td>
-    </tr>`).join("");
-
-  return `
-  <div class="page-head">
-    <div>
-      <h2>الرواتب</h2>
-      <div class="desc">رواتب ديسمبر 2026 — ${rows.length} موظف · ${rows.filter(r => r.kind === "طبيب").length} أطباء</div>
-    </div>
-    <div class="actions"><button class="btn" data-print>${ICON.print} طباعة كشف الرواتب</button></div>
-  </div>
-
-  <div class="grid g-4" style="margin-bottom:12px">
-    <div class="card kpi accent">
-      <div class="k-label">إجمالي الرواتب (صافي)</div>
-      <div class="k-value">${money(total)} <small>${CONFIG.currency}</small></div>
-      <div class="k-foot">قبل خصم المستحقات</div>
-    </div>
-    <div class="card kpi"><div class="k-label">تم صرفه</div><div class="k-value" style="color:var(--green)">${money(paid)}</div><div class="k-foot">${rows.filter(r => r.status === "paid").length} موظف</div></div>
-    <div class="card kpi"><div class="k-label">لم يُصرف</div><div class="k-value" style="color:var(--amber)">${money(pending)}</div><div class="k-foot">${rows.filter(r => r.status !== "paid").length} موظف</div></div>
-    <div class="card kpi"><div class="k-label">خصومات الشهر</div><div class="k-value">${money(insSum + advSum)}</div><div class="k-foot">تأمينات ${money(insSum)} · سلف ${money(advSum)}</div></div>
-  </div>
-
-  <div class="grid split">
-    <div class="card">
-      <div class="card-head"><h3>كشف الرواتب</h3><span class="hint">الأساسي + بدل الجلسات + الحوافز − الخصومات</span></div>
-      <div class="card-body flush t-wrap">
-        <table class="table">
-          <thead><tr>
-            <th>الموظف</th><th class="num">الأساسي</th><th class="num">بدل الجلسات</th>
-            <th class="num">حافز</th><th class="num">خصومات</th><th class="num">الصافي</th><th>الحالة</th>
-          </tr></thead>
-          <tbody>${body}</tbody>
-          <tfoot>
-            <tr style="background:#fbfcfd">
-              <td style="font-weight:800">الإجمالي</td>
-              <td class="num" style="font-weight:700">${money(rows.reduce((a,b) => a + b.base, 0))}</td>
-              <td class="num" style="font-weight:700">${money(rows.reduce((a,b) => a + b.perAmt, 0))}</td>
-              <td class="num" style="font-weight:700">${money(rows.reduce((a,b) => a + b.bonus, 0))}</td>
-              <td class="num" style="font-weight:700;color:var(--red)">-${money(insSum + advSum)}</td>
-              <td class="num" style="font-weight:800">${money(total)}</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>تفصيل الخصومات</h3></div>
-        <div class="card-body">
-          <div class="kv"><span class="k">تأمينات اجتماعية (11%)</span><span class="v num">${money(insSum)}</span></div>
-          <div class="kv"><span class="k">سلف مسحوبة</span><span class="v num">${money(advSum)}</span></div>
-          <div class="kv"><span class="k">إجمالي الخصومات</span><span class="v num">${money(insSum + advSum)}</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>أجر الجلسة</h3></div>
-        <div class="card-body">
-          ${rows.filter(r => r.per > 0).map(r => `<div class="util-row">
-            <div class="util-top"><span>${r.name.replace("د. ", "")}</span><b class="num">${r.per} × ${r.sessions}</b></div>
-            <div class="bar thin"><span style="width:${pct(r.perAmt, Math.max(...rows.map(x => x.perAmt)))}%"></span></div>
-            <div class="tiny muted">${money(r.perAmt)} ${CONFIG.currency} من الجلسات</div>
-          </div>`).join("")}
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>ملاحظة</h3></div>
-        <div class="card-body"><div style="font-size:12px;color:var(--ink-2);line-height:1.8">
-          أجر الجلسة يُحسب من عدد جلسات الشهر المسجلة في النظام، فلما تتغير الجلسات بيتغير الصافي تلقائيًا.
-        </div></div>
-      </div>
+    <div class="inv-foot">
+      <span class="muted">طريقة الدفع: ${inv.m}</span>
+      <span class="stamp ${full ? 'paid' : 'due'}">${full ? 'مدفوعة' : 'غير مدفوعة'}</span>
     </div>
   </div>`;
 }
 
-/* =========================== 6) المصاريف والأرباح =========================== */
-function viewProfit(){
-  const rev = monthRevenue();
+function viewAccounts(){
   const payroll = payrollTotal();
-  const costs = costTotal();
-  const profit = netProfit();
-  const margin = profitMargin();
-  const exp = payroll + costs;
-
-  const series = PROFIT_SERIES.map(x => ({ m: x.m, v: x.v === null ? profit : x.v }));
-  const max = Math.max(...series.map(x => Math.abs(x.v)));
-  const bars = series.map((x, i) => {
-    const isNow = i === series.length - 1;
-    const h = Math.max(6, Math.round(Math.abs(x.v) / max * 100));
-    return `<div class="col${isNow ? " now" : ""}">
-      <div class="v">${money(x.v)}</div>
-      <div class="track"><div class="b" style="height:${h}%"></div></div>
-      <div class="m">${x.m}</div>
-    </div>`;
-  }).join("");
-
-  const costRows = COSTS.map(c => `
-    <tr>
-      <td>${c.k}</td>
-      <td class="num nowrap">${money(c.v)}</td>
-      <td class="num nowrap muted">${pct(c.v, costs)}%</td>
-    </tr>`).join("");
-
+  const paidPart = sum(STAFF.filter(s => s.status === 'paid'), netStaff);
   return `
-  <div class="page-head">
-    <div>
-      <h2>المصاريف والأرباح</h2>
-      <div class="desc">قائمة الدخل لشهر ديسمبر 2026 — حتى ${fmtDate(CONFIG.demoDate)}</div>
-    </div>
-    <div class="actions"><button class="btn" data-print>${ICON.print} طباعة</button></div>
-  </div>
+  <h1 class="h1">الحسابات</h1>
+  <p class="sub">ديسمبر 2026 · الرواتب والأرباح</p>
 
-  <div class="grid g-4" style="margin-bottom:12px">
-    <div class="card kpi accent">
-      <div class="k-label">الإيراد المحصّل</div>
-      <div class="k-value">${money(rev)} <small>${CONFIG.currency}</small></div>
-      <div class="k-foot">من ${INVOICES.length} فاتورة هذا الشهر</div>
+  <div class="block">
+    <h2 class="h2">الرواتب</h2>
+    <div class="table">
+      <div class="row head t-pay"><span>الاسم</span><span>الدور</span><span>الصافي</span><span>الحالة</span></div>
+      ${STAFF.map(s => {
+        const net = netStaff(s), paid = s.status === 'paid';
+        return `<div class="row t-pay">
+          <span class="who">${s.name}<span class="m-sub">${s.role}</span></span>
+          <span class="role num">${s.role}</span>
+          <span class="money">${money(net)}</span>
+          <span class="pill ${paid ? 'green' : 'amber'}">${paid ? 'مدفوع' : 'متبقي'}</span>
+        </div>`;
+      }).join('')}
     </div>
-    <div class="card kpi">
-      <div class="k-label">إجمالي المصاريف</div>
-      <div class="k-value">${money(exp)}</div>
-      <div class="k-foot">رواتب ${money(payroll)} + تشغيل ${money(costs)}</div>
-    </div>
-    <div class="card kpi">
-      <div class="k-label">صافي الربح</div>
-      <div class="k-value" style="color:${profit >= 0 ? "var(--green)" : "var(--red)"}">${money(profit)}</div>
-      <div class="k-foot">بعد الرواتب والمصاريف</div>
-    </div>
-    <div class="card kpi">
-      <div class="k-label">هامش الربح</div>
-      <div class="k-value">${margin}<small>%</small></div>
-      <div class="k-foot">من الإيراد المحصّل</div>
+    <div class="sum">
+      <span>إجمالي الرواتب <b>${money(payroll)}</b></span>
+      <span>مدفوع <b>${money(paidPart)}</b></span>
+      <span>متبقي <b>${money(payroll - paidPart)}</b></span>
     </div>
   </div>
 
-  <div class="grid split wide" style="margin-bottom:12px">
-    <div class="card">
-      <div class="card-head"><h3>قائمة الدخل</h3><span class="hint">ديسمبر 2026</span></div>
-      <div class="card-body">
-        <table class="table" style="min-width:0">
-          <tbody>
-            <tr><td style="font-weight:700">الإيراد المحصّل من الفواتير</td><td class="num nowrap" style="font-weight:800">${money(rev)}</td></tr>
-            <tr><td style="color:var(--red)">(−) الرواتب والأجور</td><td class="num nowrap" style="color:var(--red)">-${money(payroll)}</td></tr>
-            <tr><td style="color:var(--red)">(−) مصاريف التشغيل</td><td class="num nowrap" style="color:var(--red)">-${money(costs)}</td></tr>
-            <tr style="background:#fbfcfd">
-              <td style="font-weight:800;font-size:13.5px">صافي الربح</td>
-              <td class="num nowrap" style="font-weight:800;font-size:15px;color:${profit >= 0 ? "var(--accent-ink)" : "var(--red)"}">${money(profit)}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="bar" style="margin-top:10px"><span style="width:${Math.max(0, Math.min(100, margin * 4))}%"></span></div>
-        <div class="tiny muted" style="margin-top:5px">الهامش ${margin}% — ${margin >= 20 ? "وضع مريح" : margin >= 10 ? "مقبول، ويحتاج ضبط المصاريف" : "منخفض"}</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h3>صافي الربح — آخر 6 شهور</h3><span class="hint">${CONFIG.currency}</span></div>
-      <div class="card-body"><div class="chart">${bars}</div></div>
-    </div>
-  </div>
+  <div class="divider"></div>
 
-  <div class="grid split">
-    <div class="card">
-      <div class="card-head"><h3>مصاريف التشغيل</h3><span class="hint">${money(costs)} ${CONFIG.currency}</span></div>
-      <div class="card-body flush t-wrap">
-        <table class="table">
-          <thead><tr><th>البند</th><th class="num">المبلغ</th><th class="num">النسبة</th></tr></thead>
-          <tbody>${costRows}</tbody>
-        </table>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>أعلى بند</h3></div>
-        <div class="card-body">
-          <div class="kv"><span class="k">الرواتب</span><span class="v num">${money(payroll)}</span></div>
-          <div class="kv"><span class="k">الإيجار</span><span class="v num">${money(COSTS[0].v)}</span></div>
-          <div class="kv"><span class="k">المستلزمات الطبية</span><span class="v num">${money(COSTS[2].v)}</span></div>
-          <div class="kv"><span class="k">نسبة المصاريف من الإيراد</span><span class="v num">${Math.round(exp / rev * 100)}%</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>المتأخرات</h3></div>
-        <div class="card-body">
-          <div style="font-size:12px;color:var(--ink-2);line-height:1.8">
-            فيه ${money(outstandingTotal())} ${CONFIG.currency} لسه متحصلة على ${INVOICES.filter(i => invCalc(i).balance > 0).length} فواتير.
-            لو اتحصّلت الشهر ده، الربح يزيد بنفس المبلغ.
-          </div>
-        </div>
-      </div>
+  <div class="block" style="margin-top:0">
+    <h2 class="h2">المصاريف والأرباح</h2>
+    <div class="fin">
+      <div class="line"><span>إيراد الشهر</span><span class="v">${money(paidTotal())}</span></div>
+      <div class="line"><span>الرواتب</span><span class="v">${negMoney(payroll)}</span></div>
+      <div class="line"><span>مصاريف التشغيل</span><span class="v">${negMoney(costsTotal())}</span></div>
+      <div class="line total"><span>صافي الربح</span><span class="v">${money(netProfit())}</span></div>
+      <p class="note">هامش الربح ${pct()}٪ من الإيراد.</p>
+      <p class="note">تفاصيل المصاريف: ${COSTS.map(c => `${c.k} ${nf(c.v)}`).join(' · ')}</p>
     </div>
   </div>`;
 }
 
-/* =========================== التشغيل =========================== */
-function go(route, opts){
-  if (opts && opts.pid) state.pid = opts.pid;
-  if (opts && opts.inv) state.inv = opts.inv;
-  state.route = route;
-  const h = `#/${route}${opts && opts.pid ? "/" + opts.pid : ""}${opts && opts.inv ? "/" + opts.inv : ""}`;
-  if (location.hash === h) render(); else location.hash = h;
+/* ---------- التوجيه ---------- */
+function render(){
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const sec = parts[0] || 'overview';
+  let html;
+
+  if (sec === 'appts') html = viewAppts();
+  else if (sec === 'patients') html = parts[1] ? viewPatient(parts[1]) : viewPatients();
+  else if (sec === 'invoices') html = parts[1] ? viewInvoice(parts[1]) : viewInvoices();
+  else if (sec === 'accounts') html = viewAccounts();
+  else html = viewOverview();
+
+  document.getElementById('view').innerHTML = html;
+  markActive(['overview','appts','patients','invoices','accounts'].includes(sec) ? sec : 'overview');
+  window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", () => { readHash(); render(); });
-readHash();
+
+window.addEventListener('hashchange', render);
 render();
 </script>
 </body>
