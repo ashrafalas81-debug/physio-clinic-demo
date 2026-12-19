@@ -180,6 +180,7 @@ table.table tbody tr.sel{background:var(--accent-tint)}
 td.num,th.num{text-align:left;font-variant-numeric:tabular-nums}
 .t-wrap{overflow-x:auto}
 .t-wrap table.table{min-width:560px}
+.t-wrap.narrow table.table{min-width:0}
 
 /* KPI */
 .kpi{padding:12px 14px}
@@ -1106,7 +1107,7 @@ function viewPatient(){
           <div class="kv"><span class="k">جلسات مستخدمة</span><span class="v">${packUsed}</span></div>
           <div class="kv"><span class="k">جلسات متبقية</span><span class="v">${packTotal - packUsed}</span></div>
           <div style="margin:8px 0 10px"><div class="bar"><span style="width:${pct(packUsed, packTotal)}%"></span></div></div>
-          <div class="kv"><span class="k">قيمة الباقة</span><span class="v num">${cur(c.subtotal)}</span></div>
+          <div class="kv"><span class="k">قيمة الباقة</span><span class="v num">${cur(c.total)}</span></div>
           <div class="kv"><span class="k">المدفوع</span><span class="v num" style="color:var(--green)">${cur(c.paid)}</span></div>
           <div class="kv"><span class="k">المتبقي</span><span class="v num" style="color:${c.balance > 0 ? "var(--red)" : "var(--green)"}">${cur(c.balance)}</span></div>
           <div class="kv"><span class="k">الفاتورة</span><span class="v"><a href="#/invoices/${inv.no}" data-go="invoices:${inv.no}" style="color:var(--accent-ink);text-decoration:none;font-weight:700" class="num">${inv.no}</a></span></div>
@@ -1144,14 +1145,14 @@ function viewPackages(){
     <tr class="click" data-go="patient:${r.p.id}">
       <td>
         <div style="font-weight:700">${r.p.name}</div>
-        <div class="tiny muted num">${r.p.id} · ${r.p.dxShort}</div>
+        <div class="tiny muted"><span class="num">${r.p.id}</span> · ${r.p.dxShort}</div>
       </td>
       <td class="nowrap">${r.p.pack.total} جلسات</td>
-      <td style="min-width:130px">
+      <td style="min-width:120px">
         <div class="tiny muted" style="margin-bottom:3px">${r.p.pack.used} / ${r.p.pack.total}</div>
         <div class="bar thin"><span style="width:${pct(r.p.pack.used, r.p.pack.total)}%"></span></div>
       </td>
-      <td class="num nowrap">${money(r.c.subtotal)}</td>
+      <td class="num nowrap">${money(r.c.total)}</td>
       <td class="num nowrap" style="color:var(--green)">${money(r.c.paid)}</td>
       <td class="num nowrap" style="color:${r.c.balance > 0 ? "var(--red)" : "var(--muted)"};font-weight:700">${money(r.c.balance)}</td>
       <td>${r.c.status === "paid" ? '<span class="badge b-paid">مدفوعة</span>'
@@ -1174,7 +1175,7 @@ function viewPackages(){
   }).join("");
 
   const methods = {};
-  pays.forEach(x => methods[x.method] = (methods[x.method] || 0) + x.amount);
+  allPays.forEach(x => methods[x.method] = (methods[x.method] || 0) + x.amount);
   const methodTotal = Object.values(methods).reduce((s,v) => s + v, 0);
   const methodBars = Object.entries(methods).sort((a,b) => b[1]-a[1]).map(([k,v]) => `
     <div class="util-row">
@@ -1198,29 +1199,28 @@ function viewPackages(){
     <div class="card kpi accent"><div class="k-label">متبقي على الباقات</div><div class="k-value">${money(dueSum)} <small>${CONFIG.currency}</small></div><div class="k-foot">مستحق على العملاء</div></div>
   </div>
 
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-head"><h3>الباقات</h3><span class="hint">اضغط على أي باقة لفتح ملف المريض</span></div>
+    <div class="card-body flush t-wrap">
+      <table class="table">
+        <thead><tr>
+          <th>المريض</th><th>الباقة</th><th>الاستخدام</th>
+          <th class="num">الإجمالي</th><th class="num">مدفوع</th><th class="num">متبقي</th>
+          <th>الفاتورة</th><th>الحالة</th>
+        </tr></thead>
+        <tbody>${packRows}</tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px">
-    <div class="stack">
-      <div class="card">
-        <div class="card-head"><h3>الباقات</h3><span class="hint">اضغط على أي باقة لفتح ملف المريض</span></div>
-        <div class="card-body flush t-wrap">
-          <table class="table">
-            <thead><tr>
-              <th>المريض</th><th>الباقة</th><th>الاستخدام</th>
-              <th class="num">قبل الضريبة</th><th class="num">مدفوع</th><th class="num">متبقي</th>
-              <th>الفاتورة</th><th>الحالة</th>
-            </tr></thead>
-            <tbody>${packRows}</tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">آخر ${pays.length} من ${allPays.length} دفعة</span></div>
-        <div class="card-body flush t-wrap">
-          <table class="table">
-            <thead><tr><th>التاريخ</th><th>المريض</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الطريقة</th></tr></thead>
-            <tbody>${payRows}</tbody>
-          </table>
-        </div>
+    <div class="card">
+      <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">آخر ${pays.length} من ${allPays.length} دفعة</span></div>
+      <div class="card-body flush t-wrap narrow">
+        <table class="table">
+          <thead><tr><th>التاريخ</th><th>المريض</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الطريقة</th></tr></thead>
+          <tbody>${payRows}</tbody>
+        </table>
       </div>
     </div>
     <div class="stack">
@@ -1364,7 +1364,7 @@ function viewInvoices(){
     <div>${invoiceHTML(inv)}</div>
     <div class="card">
       <div class="card-head"><h3>كل الفواتير</h3><span class="hint">آخر ${list.length} من ${INVOICES.length}</span></div>
-      <div class="card-body flush t-wrap">
+      <div class="card-body flush t-wrap narrow">
         <table class="table">
           <thead><tr><th>الرقم</th><th>المريض</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead>
           <tbody>${rows}</tbody>
