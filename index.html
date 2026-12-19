@@ -160,6 +160,8 @@ button{font-family:inherit}
 .b-soft{background:#eef1f5;color:var(--ink-2)}
 
 .grid{display:grid;gap:12px}
+.grid.split{grid-template-columns:minmax(0,1fr) 300px}
+.grid.split.wide{grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr)}
 .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -375,7 +377,7 @@ select.picker{
   .appt{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:10px 12px}
   .appt-therap{display:none}
   .appt-go{display:none}
-  .g-3,.g-2{grid-template-columns:minmax(0,1fr)}
+  .g-3,.g-2,.grid.split,.grid.split.wide{grid-template-columns:minmax(0,1fr)}
   .inv{padding:16px 14px}
   .inv-stamp{position:static;display:inline-block;margin-top:12px;transform:rotate(-4deg)}
 }
@@ -971,7 +973,7 @@ function viewSchedule(){
     ${counts.map(c => `<div class="chip"><span class="dot" style="background:${c.dot}"></span> ${c.label} <b>${c.n}</b></div>`).join("")}
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="grid split">
     <div class="card">
       <div class="card-head">
         <h3>المواعيد</h3>
@@ -1085,7 +1087,7 @@ function viewPatient(){
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr)">
+  <div class="grid split wide">
     <div class="stack">
       <div class="card">
         <div class="card-head">
@@ -1217,7 +1219,7 @@ function viewPackages(){
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="grid split">
     <div class="card">
       <div class="card-head"><h3>سجل المدفوعات</h3><span class="hint">آخر ${pays.length} من ${allPays.length} دفعة</span></div>
       <div class="card-body flush t-wrap narrow">
@@ -1461,7 +1463,7 @@ function viewReport(){
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);margin-bottom:12px">
+  <div class="grid split wide" style="margin-bottom:12px">
     <div class="card">
       <div class="card-head"><h3>الإيراد المحصّل — آخر 6 شهور</h3><span class="hint">${CONFIG.currency}</span></div>
       <div class="card-body">
@@ -1541,7 +1543,7 @@ function viewPayroll(){
     <div class="card kpi"><div class="k-label">خصومات الشهر</div><div class="k-value">${money(insSum + advSum)}</div><div class="k-foot">تأمينات ${money(insSum)} · سلف ${money(advSum)}</div></div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="grid split">
     <div class="card">
       <div class="card-head"><h3>كشف الرواتب</h3><span class="hint">الأساسي + بدل الجلسات + الحوافز − الخصومات</span></div>
       <div class="card-body flush t-wrap">
@@ -1654,7 +1656,7 @@ function viewProfit(){
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);margin-bottom:12px">
+  <div class="grid split wide" style="margin-bottom:12px">
     <div class="card">
       <div class="card-head"><h3>قائمة الدخل</h3><span class="hint">ديسمبر 2026</span></div>
       <div class="card-body">
@@ -1679,7 +1681,7 @@ function viewProfit(){
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="grid split">
     <div class="card">
       <div class="card-head"><h3>مصاريف التشغيل</h3><span class="hint">${money(costs)} ${CONFIG.currency}</span></div>
       <div class="card-body flush t-wrap">
