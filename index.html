@@ -217,9 +217,9 @@ a.row:hover{background:var(--accent-soft)}
   .t-appt{grid-template-columns:58px 1fr auto}
   .t-appt .sess{display:none}
   .t-pat{grid-template-columns:1fr auto}
-  .t-pat .dx,.t-pat .doc{display:none}
+  .t-pat > :nth-child(2),.t-pat > :nth-child(3){display:none}
   .t-inv{grid-template-columns:1fr auto auto}
-  .t-inv .no{display:none}
+  .t-inv > :nth-child(1){display:none}
   .t-pay{grid-template-columns:1fr auto auto}
   .t-pay .role{display:none}
   .list a{padding:16px 18px;gap:12px}
@@ -771,15 +771,15 @@ function viewInvoices(){
   const list = INVOICES.slice().reverse();
   return `
   <h1 class="h1">الفواتير</h1>
-  <p class="sub">${INVOICES.length} فاتورة في ديسمبر · ${nf(paidTotal())} ${CONFIG.currency} محصّل · ${nf(dueTotal())} ${CONFIG.currency} متأخر</p>
+  <p class="sub">${INVOICES.length} فاتورة · محصّل ${nf(paidTotal())} · متأخر ${nf(dueTotal())} ${CONFIG.currency}</p>
   <div class="block">
     <div class="table">
       <div class="row head t-inv"><span>الفاتورة</span><span>المريض</span><span>الإجمالي</span><span>الحالة</span></div>
       ${list.map(inv => {
         const p = byId(inv.pid), t = totalOf(inv), full = inv.paid >= t;
         return `<a class="row t-inv" href="#/invoices/${inv.no}">
-          <span class="num">${inv.no}<span class="m-sub">${p.name}</span></span>
-          <span class="who">${p.name}</span>
+          <span class="num">${inv.no}</span>
+          <span class="who">${p.name}<span class="m-sub">${inv.no}</span></span>
           <span class="money">${money(t)}</span>
           <span class="pill ${full ? 'green' : 'amber'}">${full ? 'مدفوعة' : 'متبقي'}</span>
         </a>`;
