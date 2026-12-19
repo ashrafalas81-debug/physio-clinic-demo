@@ -181,6 +181,8 @@ td.num,th.num{text-align:left;font-variant-numeric:tabular-nums}
 .t-wrap{overflow-x:auto}
 .t-wrap table.table{min-width:560px}
 .t-wrap.narrow table.table{min-width:0}
+.t-wrap.narrow table.table th,.t-wrap.narrow table.table td{padding:8px 7px}
+.t-wrap.narrow table.table th{font-size:10.5px}
 
 /* KPI */
 .kpi{padding:12px 14px}
@@ -365,7 +367,7 @@ select.picker{
   .nav-btn span.lbl{display:inline}
   .nav-badge{display:none}
   .side-foot{display:none}
-  .topbar{padding:9px 14px;gap:8px}
+  .topbar{position:static;padding:9px 14px;gap:8px}
   .topbar h1{font-size:13.5px}
   .topbar .sub{display:none}
   .content{padding:12px 12px 32px}
@@ -379,6 +381,8 @@ select.picker{
 }
 @media (max-width:560px){
   .g-4{grid-template-columns:minmax(0,1fr)}
+  .inv-items th,.inv-items td{padding:7px 6px;font-size:11.5px}
+  .inv-totals table{min-width:0;width:100%}
   .kpi .k-value{font-size:19px}
   .inv-title{text-align:start}
 }
