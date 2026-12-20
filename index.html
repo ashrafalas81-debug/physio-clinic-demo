@@ -469,6 +469,50 @@ a.row:hover{background:var(--accent-soft)}
   .t-pkg{grid-template-columns:1fr auto auto}
   .t-pkg > :nth-child(2){display:none}
 }
+
+/* ---------- بانر التسليم ---------- */
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-radius:14px;padding:16px 20px;margin-top:22px;border:1px solid var(--line)}
+.banner b{display:block;font-size:16px}
+.banner span{font-size:14px;color:var(--muted)}
+.banner.ok{background:var(--green-bg);border-color:#cfe9d8}
+.banner.wait{background:var(--amber-bg);border-color:#f2e2c2}
+
+/* ---------- الملفات ---------- */
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.file{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.file img{display:block;width:100%;height:150px;object-fit:cover;cursor:zoom-in;background:#0b1016}
+.file figcaption{padding:10px 14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.file figcaption span{font-size:12px;color:var(--muted);font-weight:400}
+.file.doc{display:flex;align-items:center;gap:14px;padding:16px}
+.file .ext{width:44px;height:52px;border-radius:8px;background:var(--red-bg);color:var(--red);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.file .fi .n{font-size:15px;font-weight:700}
+.file .fi .s{font-size:13px;color:var(--muted);margin-top:2px}
+.upload{display:inline-flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer;
+  font-size:15px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border:1px dashed var(--accent);border-radius:12px;padding:12px 20px}
+.upload input{display:none}
+
+/* ---------- لايت بوكس ---------- */
+.lightbox{max-width:900px;width:100%}
+.lightbox img{width:100%;border-radius:14px;display:block;background:#0b1016}
+.lightbox .cap{color:#fff;font-size:15px;margin-top:10px;text-align:center}
+
+/* ---------- جداول الفريق ---------- */
+.t-team{grid-template-columns:1.6fr 110px 150px 130px}
+.t-tcase{grid-template-columns:1.5fr 1.3fr 110px 140px}
+@media (max-width:860px){
+  .files{grid-template-columns:1fr 1fr}
+  .file img{height:120px}
+  .t-team{grid-template-columns:1fr auto}
+  .t-team > :nth-child(3){display:none}
+  .t-tcase{grid-template-columns:1fr auto}
+  .t-tcase > :nth-child(2), .t-tcase > :nth-child(4){display:none}
+  .tabbar a{font-size:10px}
+  .tabbar a svg{width:20px;height:20px}
+  .stat .label{font-size:14px;min-height:3.2em;line-height:1.6}
+}
 </style>
 </head>
 <body>
@@ -716,19 +760,65 @@ const EXTRA_RAW = [
   ["P-1081","physio","ندى عبد الله رمضان",26,"أنثى","010 3344 7788","كفر الشيخ","التهاب اللفافة الأخمصية","التهاب اللفافة",4,"2026-12-07","T2","د. خالد عبد العال — إصابات ملاعب","كاش",4,1,"ألم في الكعب الصبح"],
   ["P-1082","kids","زياد وليد عبد الغني",5,"ذكر","012 5566 3311","فوة","تأخر كلام وحركة دقيقة","تأخر نمو",2,"2026-12-06","T2","د. سلمى رشدي — طب الأطفال","كاش",8,2,"محتاج تدريب على المهارات الحركية الدقيقة"]
 ];
+const UNASSIGNED = ["P-1083","P-1084"];
 const EXTRA_CASES = EXTRA_RAW.map(([id,dept,name,age,sex,phone,city,dx,dxShort,pain,since,th,doctor,pay,sessions,done,complaint]) => ({
   id, dept, name, age, sex, phone, city, dx, dxShort, pain, since, th, doctor, pay,
-  complaint, plan:null, notes:[], sessions0:sessions, done0:done, prev:false, prevNote:""
+  complaint, plan:null, notes:[], sessions0:sessions, done0:done, prev:false, prevNote:"",
+  assigned: !UNASSIGNED.includes(id)
 }));
 
 /* كل الحالات في مكان واحد */
 const CASES = [
   ...PATIENTS.map(p => {
     const e = ENRICH[p.id] || { doctor:DOCTORS[6], pay:"كاش", prev:false, prevNote:"" };
-    return { ...p, dept:"physio", doctor:e.doctor, pay:e.pay, prev:e.prev, prevNote:e.prevNote, sessions0:0, done0:0 };
+    return { ...p, dept:"physio", doctor:e.doctor, pay:e.pay, prev:e.prev, prevNote:e.prevNote, sessions0:0, done0:0, assigned:true };
   }),
   ...EXTRA_CASES
 ];
+
+
+/* ------------------------- مرفقات جاهزة للعرض ------------------------- */
+function fakeScan(label){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2733"/><stop offset="1" stop-color="#070b10"/>
+    </linearGradient></defs>
+    <rect width="720" height="520" fill="url(#g)"/>
+    <g fill="none" stroke="#93a8bd" stroke-width="9" opacity="0.8">
+      <ellipse cx="360" cy="250" rx="130" ry="180"/>
+      <path d="M275 120 q85 -45 170 0"/>
+      <path d="M360 70 v360" stroke-width="5" opacity="0.5"/>
+      <path d="M235 210 q125 60 250 0" stroke-width="5" opacity="0.45"/>
+    </g>
+    <text x="360" y="480" fill="#b9c9d8" font-size="22" font-family="sans-serif" text-anchor="middle">${label}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const SEED_FILES = {
+  "P-1042": [
+    { name:"أشعة رنين مغناطيسي — قطني", kind:"image", date:"2026-11-24", label:"MRI — L5-S1", size:640000 },
+    { name:"تقرير الطبيب المحول.pdf", kind:"pdf", date:"2026-11-24", size:318000 },
+    { name:"تحاليل دم.pdf", kind:"pdf", date:"2026-11-24", size:142000 }
+  ],
+  "P-1038": [
+    { name:"أشعة ركبة — بعد الجراحة", kind:"image", date:"2026-12-01", label:"X-Ray — Knee", size:520000 },
+    { name:"تقرير جراحة ACL.pdf", kind:"pdf", date:"2026-12-01", size:410000 }
+  ],
+  "P-1051": [
+    { name:"أشعة موجات صوتية — كتف", kind:"image", date:"2026-12-10", label:"US — Shoulder", size:480000 }
+  ],
+  "P-1072": [
+    { name:"تقرير مخ وأعصاب.pdf", kind:"pdf", date:"2026-12-16", size:220000 }
+  ]
+};
+Object.entries(SEED_FILES).forEach(([pid, list]) => {
+  const c = CASES.find(x => x.id === pid);
+  if (!c) return;
+  c.files = list.map((f, i) => ({
+    id: "S" + pid + "-" + i, name: f.name, kind: f.kind, size: f.size, date: f.date,
+    src: f.kind === "image" ? fakeScan(f.label || f.name) : null
+  }));
+});
 
 /* ------------------------- الباقات ------------------------- */
 /* used = الجلسات المستهلكة. الفاتورة المرتبطة بتتولد من الباقة نفسها. */
@@ -960,6 +1050,7 @@ const ICON = {
   packages:'<path d="M3 8.2 12 3.5l9 4.7-9 4.7z"/><path d="M3 8.2v8.6l9 4.7 9-4.7V8.2"/><path d="M12 12.9v8.6"/>',
   invoices:'<path d="M6.5 3h7l4 4v14h-11z"/><path d="M13.5 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
   report:'<path d="M3 21h18"/><path d="M6 21V11M11 21V4M16 21v-7M21 21v-4"/>',
+  team:'<circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 20c0-2 .8-3.6 2.2-4.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/>',
   physio:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M8 11h8M9 21l3-4 3 4"/>',
@@ -969,6 +1060,7 @@ const ICON = {
 const SECTIONS = [
   { k:'overview', t:'نظرة عامة',  tab:'الرئيسية' },
   { k:'cases',    t:'الحالات',    tab:'الحالات' },
+  { k:'team',     t:'المعالجين',  tab:'المعالجين' },
   { k:'appts',    t:'المواعيد',   tab:'المواعيد' },
   { k:'packages', t:'الباقات',    tab:'الباقات' },
   { k:'invoices', t:'الفواتير',   tab:'الفواتير' },
@@ -1239,31 +1331,87 @@ function saveCase(){
   render();
 }
 
-/* ---------- ملف الحالة ---------- */
-function viewCase(id){
-  const c = byId(id);
-  if (!c) return viewCases();
+/* ---------- ملف الحالة (الاستقبال) ---------- */
+function sessionPanel(c){
   const s = caseSessions(c);
   const left = s.total - s.done;
-  const pctDone = s.total ? Math.round(s.done / s.total * 100) : 0;
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
   return `
-  <a class="back" href="#/cases">→ كل الحالات</a>
-  <h1 class="h1">${c.name}</h1>
-  <p class="sub">${c.id} · ${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · <span class="ltr">${c.phone}</span></p>
-
-  <div class="block">
     <div class="panel">
       <div class="sess-head">
         <div class="sess-num"><b>${s.done}</b><span>من ${s.total} جلسة · باقي ${left}</span></div>
         <div class="pill ${left>0?'green':'grey'}">${left>0?'شغالة':'خلصت الجلسات'}</div>
       </div>
-      <div class="bar" style="height:10px;margin-top:16px"><i style="width:${pctDone}%"></i></div>
+      <div class="bar" style="height:10px;margin-top:16px"><i style="width:${pct}%"></i></div>
       <div class="sess-grid">
         ${Array.from({length:s.total}).map((_,i) => `<button class="sess ${i < s.done ? 'on':''}" onclick="markCase('${c.id}', ${i+1})">${i+1}</button>`).join('')}
       </div>
       <p class="hint" style="font-size:14px;color:var(--muted);margin-top:12px">اضغط على رقم الجلسة عشان تسجلها. الضغط على نفس الرقم تاني بيلغيها.</p>
-    </div>
-  </div>
+    </div>`;
+}
+
+/* ---------- الملفات ---------- */
+function filesBlock(c){
+  const files = c.files || [];
+  return `
+  <div class="block">
+    <h2 class="h2">الملفات والتقارير<span class="cnt">${files.length} ملف</span></h2>
+    ${files.length ? `<div class="files">
+      ${files.map(f => f.kind === 'image' && f.src
+        ? `<figure class="file"><img src="${f.src}" alt="${f.name}" onclick="openImage('${f.id}','${c.id}')"><figcaption>${f.name}<span>${fmtDate(f.date)}</span></figcaption></figure>`
+        : `<div class="file doc"><span class="ext">PDF</span><div class="fi"><div class="n">${f.name}</div><div class="s">${Math.round((f.size||0)/1024)} ك.ب · ${fmtDate(f.date)}</div></div></div>`).join('')}
+    </div>` : `<div class="panel"><p style="color:var(--muted)">لسه مفيش ملفات للحالة دي.</p></div>`}
+    <label class="upload">
+      <input type="file" accept="image/*,.pdf" multiple onchange="addFiles('${c.id}', this.files)">
+      + إضافة تقرير أو صورة
+    </label>
+  </div>`;
+}
+function addFiles(caseId, list){
+  const c = byId(caseId);
+  if (!c || !list || !list.length) return;
+  c.files = c.files || [];
+  Array.from(list).forEach(file => {
+    const kind = (file.type || '').startsWith('image/') ? 'image' : 'pdf';
+    const rec = { id:'F' + Date.now() + '-' + Math.floor(Math.random()*999), name:file.name, kind,
+                  size:file.size, date:CONFIG.demoDate, src:null };
+    c.files.unshift(rec);
+    if (kind === 'image'){
+      const r = new FileReader();
+      r.onload = e => { rec.src = e.target.result; render(); };
+      r.readAsDataURL(file);
+    }
+  });
+  render();
+  toast('اتضاف ' + list.length + ' ملف للحالة');
+}
+function openImage(fileId, caseId){
+  const f = ((byId(caseId) || {}).files || []).find(x => x.id === fileId);
+  if (!f || !f.src) return;
+  document.getElementById('modal').innerHTML =
+    `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="lightbox"><img src="${f.src}" alt="${f.name}"><div class="cap">${f.name}</div></div></div>`;
+}
+
+function viewCase(id){
+  const c = byId(id);
+  if (!c) return viewCases();
+  const s = caseSessions(c);
+  return `
+  <a class="back" href="#/cases">→ كل الحالات</a>
+  <h1 class="h1">${c.name}</h1>
+  <p class="sub">${c.id} · ${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · <span class="ltr">${c.phone}</span></p>
+
+  ${c.assigned ? `
+  <div class="banner ok">
+    <div><b>الحالة مع ${thName(c.th)}</b><span>${TH[c.th].role} · ${TH[c.th].room}</span></div>
+    <a class="btn ghost" href="#/team/${c.th}/${c.id}">صفحة العلاج</a>
+  </div>` : `
+  <div class="banner wait">
+    <div><b>الحالة لسه مع الاستقبال</b><span>هتتحول لـ ${thName(c.th)} بعد التسليم</span></div>
+    <button class="btn" onclick="handover('${c.id}')">حولها للمعالج</button>
+  </div>`}
+
+  <div class="block">${sessionPanel(c)}</div>
 
   <div class="block">
     <h2 class="h2">بيانات الحالة<span class="cnt">كلها قابلة للتعديل</span></h2>
@@ -1281,7 +1429,7 @@ function viewCase(id){
           <select onchange="caseEdit('${c.id}','doctor',this.value)">
             ${DOCTORS.map(x => `<option ${c.doctor===x?'selected':''}>${x}</option>`).join('')}
           </select></div>
-        <div class="field"><label>الأخصائي المسؤول</label>
+        <div class="field"><label>المعالج المسؤول</label>
           <select onchange="caseEdit('${c.id}','th',this.value)">
             ${THERAPISTS.map(t => `<option value="${t.id}" ${c.th===t.id?'selected':''}>${t.name} — ${t.role}</option>`).join('')}
           </select></div>
@@ -1303,9 +1451,130 @@ function viewCase(id){
     </div>
   </div>
 
-  ${c.plan ? `
+  <div class="block">
+    <h2 class="h2">الحساب</h2>
+    <div class="panel">
+      ${(() => {
+        const invs = invoicesOf(c.id);
+        if (!invs.length) return `<p style="color:var(--muted)">مفيش فواتير للحالة دي لسه.</p>`;
+        const billed = sum(invs, totalOf), paid = sum(invs, i => i.paid), due = billed - paid;
+        return `<div class="fin" style="padding:0;border:0">
+          <div class="line"><span>إجمالي الفواتير</span><span class="v">${money(billed)}</span></div>
+          <div class="line"><span>المدفوع</span><span class="v">${money(paid)}</span></div>
+          <div class="line total"><span>${due > 0 ? 'المتبقي' : 'الحساب'}</span><span class="v">${due > 0 ? money(due) : 'مسدد بالكامل'}</span></div>
+        </div>`;
+      })()}
+    </div>
+  </div>
+
+  ${filesBlock(c)}
+
+  <div class="block">
+    <h2 class="h2">كارت المريض</h2>
+    <div class="cardbox">${cardHTML(c)}</div>
+  </div>`;
+}
+function handover(id){
+  const c = byId(id);
+  c.assigned = true;
+  render();
+  toast('الحالة اتحولت لـ ' + thName(c.th) + ' — بقت في صفحته');
+}
+
+/* ---------- المعالجين ---------- */
+function viewTeam(){
+  return `
+  <h1 class="h1">المعالجين</h1>
+  <p class="sub">${THERAPISTS.length} معالجين · اضغط على أي اسم تفتح صفحته</p>
+  <div class="block" style="margin-top:26px">
+    <div class="table">
+      <div class="row head t-team"><span>المعالج</span><span>الحالات</span><span>مواعيد النهاردة</span><span>جلسات الشهر</span></div>
+      ${THERAPISTS.map(t => {
+        const n = CASES.filter(c => c.assigned && c.th === t.id).length;
+        const a = APPOINTMENTS.filter(x => x.day === 0 && x.th === t.id).length;
+        return `<a class="row t-team" href="#/team/${t.id}">
+          <span class="who">${t.name}<span class="m-sub">${t.role}</span></span>
+          <span class="num">${n} حالة</span>
+          <span class="num">${a} موعد</span>
+          <span class="num">${sessionsOf(t.id)} جلسة</span>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function viewTherapist(thid){
+  const t = TH[thid];
+  if (!t) return viewTeam();
+  const cases = CASES.filter(c => c.assigned && c.th === thid)
+    .sort((a,b) => a.since < b.since ? 1 : a.since > b.since ? -1 : 0);
+  const appts = APPOINTMENTS.filter(a => a.day === 0 && a.th === thid);
+  return `
+  <a class="back" href="#/team">→ كل المعالجين</a>
+  <h1 class="h1">${t.name}</h1>
+  <p class="sub">${t.role} · ${t.room}</p>
+
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    ${stat('حالاتي', cases.length, 'حالة')}
+    ${stat('مواعيد النهاردة', appts.length, 'موعد')}
+    ${stat('جلسات الشهر', sessionsOf(thid), 'جلسة')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">حالاتي<span class="cnt">${cases.length} حالة</span></h2>
+    <div class="table">
+      <div class="row head t-tcase"><span>الحالة</span><span>المرحلة</span><span>الجلسات</span><span>آخر جلسة</span></div>
+      ${cases.length ? cases.map(c => {
+        const s = caseSessions(c);
+        const ph = c.plan ? (c.plan.some(p => p[0] < p[1]) ? PHASES[c.plan.findIndex(p => p[0] < p[1])] : 'خلصت الخطة') : 'لسه مفيش خطة';
+        return `<a class="row t-tcase" href="#/team/${thid}/${c.id}">
+          <span class="who">${c.name}<span class="m-sub">${c.dxShort}</span></span>
+          <span class="num">${ph}</span>
+          <span class="num">${s.done} من ${s.total}</span>
+          <span class="num">${c.notes && c.notes.length ? fmtDate(c.notes[0].d) : '—'}</span>
+        </a>`;
+      }).join('') : `<div class="row"><span class="who">مفيش حالات متحولة للمعالج ده لسه</span></div>`}
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">مواعيد النهاردة</h2>
+    <div class="list">
+      ${appts.map(a => {
+        const p = byId(a.pid);
+        return `<a href="#/team/${thid}/${p.id}">
+          <span class="t">${a.time}</span>
+          <span class="n">${p.name}</span>
+          <span class="s">${a.type} · ${ST[a.status].t}</span>
+        </a>`;
+      }).join('') || '<div style="padding:18px 24px;color:var(--muted)">مفيش مواعيد النهاردة</div>'}
+    </div>
+  </div>`;
+}
+
+/* ---------- ملف الحالة عند المعالج ---------- */
+function viewTcase(thid, id){
+  const c = byId(id);
+  if (!c) return viewTherapist(thid);
+  const note = c.notes && c.notes[0];
+  const older = (c.notes || []).slice(1);
+  return `
+  <a class="back" href="#/team/${thid}">→ صفحة ${thName(thid)}</a>
+  <h1 class="h1">${c.name}</h1>
+  <p class="sub">${c.id} · ${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · ${c.pay}</p>
+
+  <div class="block">${sessionPanel(c)}</div>
+
+  <div class="block">
+    <div class="panel">
+      <h2 class="h2" style="margin-bottom:8px">التشخيص</h2>
+      <p style="font-size:18px;font-weight:700">${c.dx}</p>
+      <p style="font-size:16px;color:var(--muted);margin-top:8px">${c.complaint || ''}</p>
+    </div>
+  </div>
+
   <div class="block">
     <h2 class="h2">خطة العلاج</h2>
+    ${c.plan ? `
     <div class="panel">
       ${c.plan.map((ph,i) => `
         <div class="phase">
@@ -1313,26 +1582,65 @@ function viewCase(id){
           <span class="bar"><i style="width:${Math.round(ph[0]/ph[1]*100)}%"></i></span>
           <span class="pv">${ph[0]} من ${ph[1]}</span>
         </div>`).join('')}
-    </div>
-  </div>` : ''}
-
-  ${c.notes && c.notes.length ? `
-  <div class="block">
-    <h2 class="h2">آخر جلسة<span class="cnt">${fmtDate(c.notes[0].d)} · ${thName(c.notes[0].th)}</span></h2>
+    </div>` : `
     <div class="panel">
+      <p style="color:var(--muted);margin-bottom:16px">الحالة دي لسه ملهاش خطة علاج.</p>
+      <button class="btn" onclick="createPlan('${c.id}')">إنشاء خطة علاج</button>
+    </div>`}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">الجلسات والملاحظات<span class="cnt">${(c.notes||[]).length} ملاحظة</span></h2>
+    ${note ? `<div class="panel">
+      <div style="font-size:15px;color:var(--muted);font-weight:700;margin-bottom:12px">${fmtDate(note.d)} · ${thName(note.th)}</div>
       <div class="soap">
-        <div class="ln"><span class="k">شكوى</span><span class="v">${c.notes[0].s}</span></div>
-        <div class="ln"><span class="k">فحص</span><span class="v">${c.notes[0].o}</span></div>
-        <div class="ln"><span class="k">تقييم</span><span class="v">${c.notes[0].a}</span></div>
-        <div class="ln"><span class="k">خطة</span><span class="v">${c.notes[0].p}</span></div>
+        ${note.s ? `<div class="ln"><span class="k">شكوى</span><span class="v">${note.s}</span></div>` : ''}
+        ${note.o ? `<div class="ln"><span class="k">فحص</span><span class="v">${note.o}</span></div>` : ''}
+        ${note.a ? `<div class="ln"><span class="k">تقييم</span><span class="v">${note.a}</span></div>` : ''}
+        ${note.p ? `<div class="ln"><span class="k">خطة</span><span class="v">${note.p}</span></div>` : ''}
+      </div>
+    </div>` : ''}
+    ${older.length ? `<div class="list" style="margin-top:16px">
+      ${older.map(n => `<div style="padding:16px 24px;border-top:1px solid var(--line)">
+        <div style="font-size:15px;color:var(--muted);font-weight:700">${fmtDate(n.d)} · ${thName(n.th)}</div>
+        <div style="font-size:16px;margin-top:4px">${n.s}</div>
+      </div>`).join('')}
+    </div>` : ''}
+    <div class="form" style="margin-top:16px">
+      <div class="field"><label>ملاحظة على الجلسة</label>
+        <textarea id="noteText" placeholder="اكتب ملاحظتك على الجلسة"></textarea></div>
+      <div class="form-actions" style="margin-top:16px;padding-top:0;border-top:0">
+        <button class="btn" onclick="addNote('${c.id}')">حفظ الملاحظة</button>
       </div>
     </div>
-  </div>` : ''}
+  </div>
+
+  ${filesBlock(c)}
 
   <div class="block">
-    <h2 class="h2">كارت المريض</h2>
-    <div class="cardbox">${cardHTML(c, false)}</div>
+    <div class="form-actions" style="border-top:0;padding-top:0">
+      <button class="btn ghost" onclick="printCard('${c.id}')">طباعة كارت المريض</button>
+      <a class="btn ghost" href="#/cases/${c.id}">صفحة الاستقبال</a>
+    </div>
   </div>`;
+}
+function createPlan(id){
+  const c = byId(id);
+  const total = caseSessions(c).total;
+  c.plan = [[0,total],[0,4],[0,4],[0,3],[0,3]];
+  syncPlan(c, caseSessions(c).done);
+  render();
+  toast('اتعملت خطة علاج للحالة');
+}
+function addNote(id){
+  const c = byId(id);
+  const el = document.getElementById('noteText');
+  const v = (el && el.value || '').trim();
+  if (!v){ toast('اكتب الملاحظة الأول'); return; }
+  c.notes = c.notes || [];
+  c.notes.unshift({ d: CONFIG.demoDate, th: c.th, s: v, o:'', a:'', p:'' });
+  render();
+  toast('اتحفظت الملاحظة على الجلسة');
 }
 function markCase(id, n){
   const c = byId(id);
@@ -1754,6 +2062,11 @@ function render(){
     else if (parts[1]) html = viewCase(parts[1]);
     else html = viewCases();
   }
+  else if (sec === 'team'){
+    if (parts[1] && parts[2]) html = viewTcase(parts[1], parts[2]);
+    else if (parts[1]) html = viewTherapist(parts[1]);
+    else html = viewTeam();
+  }
   else if (sec === 'appts') html = viewAppts();
   else if (sec === 'packages') html = viewPackages();
   else if (sec === 'invoices'){
@@ -1764,7 +2077,7 @@ function render(){
   else html = viewOverview();
 
   document.getElementById('view').innerHTML = html;
-  markActive(['overview','cases','appts','packages','invoices','report'].includes(sec) ? sec : 'overview');
+  markActive(['overview','cases','team','appts','packages','invoices','report'].includes(sec) ? sec : 'overview');
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
@@ -1821,7 +2134,13 @@ function selfCheck(){
   ok('إجمالي الفواتير = مدفوع + متأخر',
      sum(INVOICES, totalOf) === paidTotal() + dueTotal(),
      `${sum(INVOICES,totalOf)} = ${paidTotal()} + ${dueTotal()}`);
-  ok('عدد الحالات', CASES.length === 24, CASES.length);
+  ok('عدد الحالات', CASES.length === 26, CASES.length);
+  ok('كل حالة ليها معالج', CASES.every(c => !!TH[c.th]), CASES.filter(c => !TH[c.th]).length);
+  ok('كل معالج ليه حالات',
+     THERAPISTS.every(t => CASES.some(c => c.assigned && c.th === t.id)),
+     THERAPISTS.map(t => t.id + ':' + CASES.filter(c => c.assigned && c.th === t.id).length).join(' '));
+  ok('المرفقات مربوطة بحالات موجودة',
+     Object.keys(SEED_FILES).every(k => !!CASES.find(c => c.id === k)), Object.keys(SEED_FILES).join(','));
   CASES.forEach(c => {
     const s = caseSessions(c);
     ok(`جلسات ${c.id}`, s.done <= s.total, `${s.done}/${s.total}`);
