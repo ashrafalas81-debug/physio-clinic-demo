@@ -1,0 +1,2864 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مركز النور للعلاج الطبيعي — نظام إدارة العيادة</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#0f766e;
+  --accent-soft:#e9f4f2;
+  --ink:#111827;
+  --ink-2:#374151;
+  --muted:#6b7280;
+  --line:#e6e9ee;
+  --bg:#f7f8fa;
+  --card:#ffffff;
+  --green:#15803d; --green-bg:#e9f7ee;
+  --amber:#a16207; --amber-bg:#fdf5e5;
+  --red:#b91c1c;   --red-bg:#fdecea;
+  --grey:#4b5563;  --grey-bg:#eef0f3;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  font-size:16px; line-height:1.7; color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.3}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ---------- الهيكل ---------- */
+.app{display:flex;min-height:100vh}
+.side{
+  width:264px;flex:none;background:var(--card);border-inline-end:1px solid var(--line);
+  padding:28px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 24px}
+.brand .mark{
+  width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;
+}
+.brand .name{font-size:17px;font-weight:800;line-height:1.35}
+.brand .sub{font-size:13px;color:var(--muted);line-height:1.4}
+.nav{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.nav a{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;
+  font-size:16px;font-weight:700;color:var(--ink-2);
+}
+.nav a svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.nav a.on{background:var(--accent);color:#fff}
+.side-foot{margin-top:auto;padding:0 8px}
+.mkt{
+  display:block;width:100%;margin-bottom:10px;padding:7px 10px;border-radius:10px;
+  font-family:inherit;font-size:13px;font-weight:700;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);cursor:pointer;
+}
+.mkt:hover,.mkt:focus{border-color:var(--accent);color:var(--accent);outline:none}
+.demo-tag{
+  display:inline-block;font-size:13px;font-weight:700;color:var(--amber);
+  background:var(--amber-bg);border-radius:999px;padding:6px 12px;
+}
+.main{flex:1;min-width:0;padding:40px 44px 64px}
+.wrap{max-width:1080px}
+
+/* ---------- العناوين ---------- */
+.h1{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:16px;color:var(--muted);margin-top:6px}
+.block{margin-top:36px}
+.h2{font-size:20px;font-weight:800;margin-bottom:14px}
+.h2 .cnt{font-size:15px;font-weight:600;color:var(--muted);margin-inline-start:8px}
+
+/* ---------- الأرقام ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
+.stat{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+a.stat:hover{border-color:var(--accent);background:var(--accent-soft)}
+.stat .label{display:block;font-size:16px;color:var(--muted);margin-bottom:10px}
+.stat .value{font-size:42px;font-weight:800;line-height:1.1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.stat .unit{font-size:16px;color:var(--muted);margin-inline-start:6px;font-weight:600}
+.stat.good .value{color:var(--accent)}
+.stat.bad .value{color:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ---------- قائمة قصيرة ---------- */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.list a{display:flex;align-items:center;gap:18px;padding:18px 24px;border-top:1px solid var(--line)}
+.list a:first-child{border-top:0}
+.list a:hover{background:var(--accent-soft)}
+.list .t{font-size:17px;font-weight:800;color:var(--accent);min-width:62px;font-variant-numeric:tabular-nums}
+.list .n{font-size:17px;font-weight:600;flex:1}
+.list .s{font-size:15px;color:var(--muted)}
+
+/* ---------- الجداول ---------- */
+.table{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{
+  display:grid;align-items:center;gap:18px;padding:18px 24px;
+  border-top:1px solid var(--line);font-size:16px;
+}
+.row:first-child{border-top:0}
+.row.head{background:#fbfcfd;color:var(--muted);font-size:15px;font-weight:700}
+a.row:hover{background:var(--accent-soft)}
+.row .who{font-weight:700}
+.row .num{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.row .money{font-weight:700;font-variant-numeric:tabular-nums}
+.m-sub{display:none}
+
+/* أعمدة كل شاشة */
+.t-appt{grid-template-columns:96px 1fr 1.3fr 130px}
+.t-pat{grid-template-columns:1.2fr 1.5fr 1fr 110px}
+.t-inv{grid-template-columns:160px 1fr 120px 110px}
+.t-pkg{grid-template-columns:1.3fr 1.6fr 120px 130px}
+.t-pay{grid-template-columns:1.4fr 130px 110px}
+.t-cost{grid-template-columns:1fr 130px}
+
+/* ---------- شرائح الحالة ---------- */
+.pill{
+  display:inline-block;font-size:14px;font-weight:700;border-radius:999px;
+  padding:5px 12px;text-align:center;white-space:nowrap;
+}
+.pill.green{color:var(--green);background:var(--green-bg)}
+.pill.amber{color:var(--amber);background:var(--amber-bg)}
+.pill.red{color:var(--red);background:var(--red-bg)}
+.pill.grey{color:var(--grey);background:var(--grey-bg)}
+.pill.accent{color:var(--accent);background:var(--accent-soft)}
+.row .pill{justify-self:start}
+
+/* ---------- أدوات ---------- */
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.search{flex:1;min-width:220px;max-width:360px}
+.search input{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;
+}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-size:15px;font-weight:700;color:var(--ink-2);background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700;
+  color:#fff;background:var(--accent);border:1px solid var(--accent);border-radius:12px;
+  padding:12px 22px;cursor:pointer;
+}
+.btn.ghost{background:var(--card);color:var(--ink-2);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn:hover{opacity:.94}
+
+/* ---------- رجوع ---------- */
+.back{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--muted);font-weight:600;margin-bottom:18px}
+.back:hover{color:var(--accent)}
+
+/* ---------- لوحة ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.panel + .panel{margin-top:20px}
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:20px}
+.duo3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+
+/* ---------- خطة العلاج ---------- */
+.phase{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0}
+.phase .pn{font-size:16px;font-weight:600;width:200px;flex:none}
+.bar{flex:1;height:8px;background:#eef0f3;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.phase .pv{font-size:15px;color:var(--muted);width:78px;text-align:left;flex:none;font-variant-numeric:tabular-nums}
+
+/* ---------- جلسة SOAP ---------- */
+.soap{display:grid;gap:12px}
+.soap .ln{display:grid;grid-template-columns:74px 1fr;gap:14px;font-size:16px}
+.soap .k{font-size:14px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:2px 0;text-align:center;height:fit-content}
+.soap .v{color:var(--ink-2)}
+
+/* ---------- الفاتورة ---------- */
+.inv{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:34px 34px 30px}
+.inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.inv-top .cname{font-size:20px;font-weight:800}
+.inv-top .cmeta{font-size:15px;color:var(--muted);margin-top:4px}
+.inv-no{text-align:left}
+.inv-no .lbl{font-size:15px;color:var(--muted)}
+.inv-no .val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.inv-pat{display:flex;gap:40px;padding:22px 0;font-size:16px;flex-wrap:wrap}
+.inv-pat .k{font-size:15px;color:var(--muted)}
+.inv-pat .v{font-weight:700}
+.inv-table{width:100%;border-collapse:collapse;margin-top:6px}
+.inv-table th{font-size:15px;color:var(--muted);font-weight:700;text-align:right;padding:12px 0;border-bottom:1px solid var(--line)}
+.inv-table td{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.inv-table .c{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-tot{display:flex;justify-content:flex-end;padding-top:22px}
+.inv-tot table{border-collapse:collapse;min-width:280px}
+.inv-tot td{padding:7px 0;font-size:16px}
+.inv-tot td.k{color:var(--muted);padding-inline-end:28px}
+.inv-tot td.v{text-align:left;font-variant-numeric:tabular-nums;font-weight:600}
+.inv-tot tr.big td{font-size:19px;font-weight:800;border-top:1px solid var(--line);padding-top:12px}
+.inv-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:22px;border-top:1px solid var(--line);gap:16px;flex-wrap:wrap}
+.inv-foot .muted{font-size:15px;color:var(--muted)}
+.stamp{font-size:17px;font-weight:800;border-radius:10px;padding:8px 18px;transform:rotate(-2deg);white-space:nowrap}
+.stamp.paid{color:var(--green);background:var(--green-bg);border:2px solid var(--green)}
+.stamp.due{color:var(--red);background:var(--red-bg);border:2px solid var(--red)}
+.inv-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* ---------- الحسابات ---------- */
+.fin{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.fin .line{display:flex;justify-content:space-between;padding:13px 0;font-size:17px;border-top:1px solid var(--line)}
+.fin .line:first-child{border-top:0}
+.fin .line .v{font-variant-numeric:tabular-nums;font-weight:700}
+.fin .line.total{border-top:2px solid var(--ink);margin-top:6px;padding-top:18px;font-size:20px;font-weight:800}
+.fin .line.total .v{font-size:26px;color:var(--accent)}
+.fin .note{font-size:15px;color:var(--muted);margin-top:14px;line-height:1.9}
+.divider{height:1px;background:var(--line);margin:44px 0}
+.sum{display:flex;gap:28px;flex-wrap:wrap;font-size:16px;color:var(--muted);margin-top:14px}
+.sum b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+
+/* ---------- الرسم البياني ---------- */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px 18px}
+.chart .legend{display:flex;gap:20px;font-size:14px;color:var(--muted);margin-bottom:18px}
+.chart .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.chart .legend .r i{background:var(--accent)}
+.chart .legend .p i{background:#9dd6cd}
+.bars{display:flex;align-items:flex-end;gap:18px;height:210px;padding-top:8px}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bcol .pair{display:flex;align-items:flex-end;gap:6px;height:100%;width:100%;justify-content:center}
+.bcol .b{width:26px;border-radius:6px 6px 0 0;background:var(--accent);min-height:2px}
+.bcol .b.p{background:#9dd6cd}
+.bcol .cap{font-size:14px;color:var(--muted);font-weight:700;white-space:nowrap}
+.bcol.now .cap{color:var(--accent)}
+.bcol .top{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bcol.now .top{color:var(--ink);font-weight:700}
+
+/* ---------- المودال ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.dialog{background:var(--card);border-radius:18px;padding:28px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dialog h3{font-size:21px}
+.dialog .dlg-sub{font-size:15px;color:var(--muted);margin-top:6px}
+.dialog label{display:block;font-size:15px;font-weight:700;color:var(--ink-2);margin-top:18px}
+.dialog input,.dialog select{
+  width:100%;font-family:inherit;font-size:17px;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:6px;
+}
+.dialog input:focus,.dialog select:focus{outline:none;border-color:var(--accent)}
+.dlg-actions{display:flex;gap:10px;margin-top:24px}
+.dlg-actions .btn{flex:1;justify-content:center}
+
+/* ---------- التوست ---------- */
+.toast{
+  position:fixed;inset-inline:0;bottom:26px;z-index:70;display:flex;justify-content:center;
+  pointer-events:none;
+}
+.toast span{
+  background:var(--ink);color:#fff;font-size:16px;font-weight:700;border-radius:999px;
+  padding:12px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+/* ---------- الجوال ---------- */
+.mhead{display:none}
+.tabbar{display:none}
+
+@media (max-width:1100px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .side{display:none}
+  .app{display:block}
+  .main{padding:0 16px 96px}
+  .wrap{max-width:none}
+  .mhead{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:24px;
+  }
+  .mhead .name{font-size:17px;font-weight:800}
+  .mhead{flex-wrap:wrap}
+  .mkt{order:9;flex:0 0 auto;width:auto;max-width:none;margin:8px 0 0;font-size:12px;padding:6px 10px}
+  .mhead .sub{font-size:13px;margin-top:2px}
+  .h1{font-size:27px}
+  .stats{gap:14px;margin-top:24px}
+  .stat{padding:20px 18px}
+  .stat .value{font-size:32px}
+  .block{margin-top:28px}
+  .divider{margin:32px 0}
+  .tabbar{
+    display:flex;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--card);
+    border-top:1px solid var(--line);padding:6px 2px 8px;
+  }
+  .tabbar a{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:11px;font-weight:700;color:var(--muted);padding:4px 1px;border-radius:10px;
+    white-space:nowrap;
+  }
+  .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a.on{color:var(--accent);background:var(--accent-soft)}
+  .row{padding:16px 18px;gap:12px;font-size:16px}
+  .row.head{display:none}
+  .m-sub{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+  .t-appt{grid-template-columns:58px 1fr auto}
+  .t-appt .sess{display:none}
+  .t-pat{grid-template-columns:1fr auto}
+  .t-pat > :nth-child(2),.t-pat > :nth-child(3){display:none}
+  .t-inv{grid-template-columns:1fr auto auto}
+  .t-inv > :nth-child(1){display:none}
+  .t-pkg{grid-template-columns:1fr auto}
+  .t-pkg > :nth-child(2),.t-pkg > :nth-child(4){display:none}
+  .t-pay{grid-template-columns:1fr auto auto}
+  .t-cost{grid-template-columns:1fr auto}
+  .list a{padding:16px 18px;gap:12px}
+  .list .s{display:none}
+  .inv{padding:24px 20px}
+  .inv-top{flex-direction:column;gap:14px}
+  .inv-no{text-align:right}
+  .inv-pat{gap:24px}
+  .inv-table th:nth-child(2),.inv-table td:nth-child(2){display:none}
+  .phase .pn{width:auto;flex:1;font-size:15px}
+  .phase .pv{width:64px}
+  .duo,.duo3{grid-template-columns:1fr}
+  .bars{gap:8px;height:180px}
+  .bcol .b{width:14px}
+  .bcol .pair{gap:4px}
+  .bcol .top{font-size:11px}
+  .bcol .cap{font-size:12px}
+  .tools{margin-top:18px}
+  .search{max-width:none;flex-basis:100%}
+}
+
+/* ---------- الطباعة ---------- */
+@media print{
+  body{background:#fff}
+  .side,.tabbar,.mhead,.no-print,.back,.mkt{display:none!important}
+  .main{padding:0}
+  .inv{border:0;padding:0}
+  .h1,.sub{display:none}
+  .stats{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:0}
+  .stat{border:1px solid #ddd;break-inside:avoid}
+  .chart,.panel,.table,.fin{break-inside:avoid}
+  a{color:#000}
+}
+
+/* ---------- الحالات الجديدة ---------- */
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.cta{
+  display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;
+  font-size:17px;font-weight:800;border-radius:14px;padding:15px 26px;
+  box-shadow:0 6px 18px rgba(15,118,110,.18);
+}
+.cta svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.depts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.dept{
+  display:block;background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:26px 24px;text-align:center;cursor:pointer;
+}
+.dept:hover{border-color:var(--accent);background:var(--accent-soft)}
+.dept.on{border-color:var(--accent);background:var(--accent-soft)}
+.dept .ic{
+  width:56px;height:56px;border-radius:16px;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px;
+}
+.dept.on .ic{background:var(--accent);color:#fff}
+.dept .ic svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dept .t{font-size:19px;font-weight:800}
+.dept .s{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* ---------- الفورم ---------- */
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.fgrid .full{grid-column:1 / -1}
+.field label{display:block;font-size:15px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:11px;padding:12px 14px;
+}
+.field textarea{min-height:76px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+.field .hint{font-size:13px;color:var(--muted);margin-top:4px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{
+  font-family:inherit;font-size:15px;font-weight:700;color:var(--ink-2);background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:11px 18px;cursor:pointer;
+}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+
+/* ---------- عدّاد الجلسات ---------- */
+.sess-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.sess-num{display:flex;align-items:baseline;gap:8px}
+.sess-num b{font-size:40px;font-weight:800;color:var(--accent);line-height:1}
+.sess-num span{font-size:17px;color:var(--muted);font-weight:700}
+.sess-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sess{
+  width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+  color:var(--muted);cursor:pointer;font-family:inherit;
+}
+.sess.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sess:hover{border-color:var(--accent)}
+
+/* ---------- كارت المريض ---------- */
+.cardbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:18px;border-bottom:2px solid var(--accent)}
+.card-top .cn{font-size:20px;font-weight:800}
+.card-top .cm{font-size:14px;color:var(--muted);margin-top:2px}
+.card-top .cc{text-align:left;font-size:14px;color:var(--muted)}
+.card-top .cc b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.card-name{font-size:26px;font-weight:800;margin-top:18px}
+.card-meta{font-size:15px;color:var(--muted);margin-top:4px}
+.card-kv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.card-kv .k{font-size:13px;color:var(--muted)}
+.card-kv .v{font-size:17px;font-weight:800;margin-top:2px}
+.card-sess{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.card-sess i{
+  width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  color:var(--muted);font-style:normal;
+}
+.card-sess i.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card-foot{display:flex;justify-content:space-between;gap:16px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+
+/* ---------- الطباعة ---------- */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .app,.tabbar,#modal,#toast,.side,.main,.mhead{display:none!important}
+  #printArea{display:block!important}
+  .p-sheet{font-family:'Cairo',sans-serif;color:#000}
+  .p-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:18px}
+  .p-head h1{font-size:20px;margin:0}
+  .p-head .m{font-size:12px;color:#333;margin-top:2px}
+  .p-title{font-size:19px;font-weight:800;margin:0 0 20px}
+  .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}
+  .p-grid .full{grid-column:1 / -1}
+  .p-f{border-bottom:1px solid #999;min-height:40px;padding:6px 2px;font-size:15px}
+  .p-l{font-size:11px;color:#444;margin-bottom:2px}
+  .p-box{display:inline-block;width:13px;height:13px;border:1px solid #000;margin-inline-end:6px;vertical-align:-2px}
+  .p-sig{display:flex;justify-content:space-between;margin-top:34px;font-size:12px;color:#333}
+  .p-card{border:1.5px solid #000;border-radius:12px;padding:20px 22px;max-width:600px;margin:0 auto}
+  .p-card .t{display:flex;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:8px;margin-bottom:12px}
+  .p-card .t b{font-size:15px}
+  .p-card .t span{font-size:11px}
+  .p-card h2{font-size:19px;margin:0 0 4px}
+  .p-card .m{font-size:11px;color:#333}
+  .p-card .g{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:14px;font-size:12px}
+  .p-card .g .k{color:#555;font-size:10px}
+  .p-card .g .v{font-weight:700;font-size:13px}
+  .p-card .sq{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+  .p-card .sq i{width:22px;height:22px;border:1px solid #000;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-style:normal}
+  .p-card .sq i.on{background:#000;color:#fff}
+  .p-card .ft{display:flex;justify-content:space-between;font-size:10px;color:#333;margin-top:12px;border-top:1px solid #999;padding-top:8px}
+}
+@media (max-width:860px){
+  .depts{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .card-kv{grid-template-columns:1fr 1fr}
+  .sess-num b{font-size:34px}
+}
+
+/* ---------- جدول الحالات ---------- */
+.t-case{grid-template-columns:1.4fr 1fr 110px 140px 1.2fr}
+@media (max-width:860px){
+  .t-case{grid-template-columns:1fr auto}
+  .t-case > :nth-child(2), .t-case > :nth-child(4), .t-case > :nth-child(5){display:none}
+  .sess{width:38px;height:38px;font-size:14px;border-radius:9px}
+  .sess-grid{gap:6px}
+  .t-pkg{grid-template-columns:1fr auto auto}
+  .t-pkg > :nth-child(2){display:none}
+}
+
+/* ---------- بانر التسليم ---------- */
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-radius:14px;padding:16px 20px;margin-top:22px;border:1px solid var(--line)}
+.banner b{display:block;font-size:16px}
+.banner span{font-size:14px;color:var(--muted)}
+.banner.ok{background:var(--green-bg);border-color:#cfe9d8}
+.banner.wait{background:var(--amber-bg);border-color:#f2e2c2}
+
+/* ---------- الملفات ---------- */
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.file{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.file img{display:block;width:100%;height:150px;object-fit:cover;cursor:zoom-in;background:#0b1016}
+.file figcaption{padding:10px 14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.file figcaption span{font-size:12px;color:var(--muted);font-weight:400}
+.file.doc{display:flex;align-items:center;gap:14px;padding:16px}
+.file .ext{width:44px;height:52px;border-radius:8px;background:var(--red-bg);color:var(--red);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.file .fi .n{font-size:15px;font-weight:700}
+.file .fi .s{font-size:13px;color:var(--muted);margin-top:2px}
+.upload{display:inline-flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer;
+  font-size:15px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border:1px dashed var(--accent);border-radius:12px;padding:12px 20px}
+.upload input{display:none}
+
+/* ---------- لايت بوكس ---------- */
+.lightbox{max-width:900px;width:100%}
+.lightbox img{width:100%;border-radius:14px;display:block;background:#0b1016}
+.lightbox .cap{color:#fff;font-size:15px;margin-top:10px;text-align:center}
+
+/* ---------- جداول الفريق ---------- */
+.t-team{grid-template-columns:1.6fr 110px 150px 130px}
+.t-tcase{grid-template-columns:1.5fr 1.3fr 110px 140px}
+@media (max-width:860px){
+  .files{grid-template-columns:1fr 1fr}
+  .file img{height:120px}
+  .t-team{grid-template-columns:1fr auto}
+  .t-team > :nth-child(3){display:none}
+  .t-tcase{grid-template-columns:1fr auto}
+  .t-tcase > :nth-child(2), .t-tcase > :nth-child(4){display:none}
+  .tabbar a{font-size:10px}
+  .tabbar a svg{width:20px;height:20px}
+  .stat .label{font-size:14px;min-height:3.2em;line-height:1.6}
+}
+
+/* ================= v6: الأدوار والتبويبات ================= */
+:root{
+  --line:#eceff3;
+  --r:14px;
+}
+.rolebox{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:18px}
+.rolebox .lbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.2px;margin-bottom:6px}
+.rolebox select{
+  width:100%;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;
+}
+.rolebox select:focus{outline:none;border-color:var(--accent)}
+.rolebox .note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+.rolewho{display:flex;align-items:center;gap:10px;padding:0 8px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.rolewho .av{width:38px;height:38px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.rolewho .nm{font-size:15px;font-weight:800;line-height:1.3}
+.rolewho .rl{font-size:12px;color:var(--muted)}
+
+.mhead .mh-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mhead .mh-l .clinic{font-size:17px;font-weight:800}
+.mhead .mh-l .ctx{font-size:13px;color:var(--muted);font-weight:700}
+.mhead .mh-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* بطاقات أرقام أكبر للمالك */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px}
+.kpi .k{font-size:13px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.6px;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .u{font-size:13px;color:var(--muted);font-weight:700}
+.kpi.good .v{color:var(--green)}
+.kpi.bad .v{color:var(--red)}
+.kpi.accent .v{color:var(--accent)}
+
+/* تبويبات داخل الصفحة */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:22px 0 26px;padding-bottom:0}
+.tabs a{
+  font-size:15px;font-weight:800;color:var(--muted);padding:11px 16px;border-radius:10px 10px 0 0;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.tabs a:hover{color:var(--accent);background:var(--accent-soft)}
+.tabs a.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+
+/* عمودين: تفاصيل + جانب */
+.split{display:grid;grid-template-columns:1.5fr .9fr;gap:26px;align-items:start}
+.side-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.side-panel .h{font-size:15px;font-weight:800;margin-bottom:12px}
+
+/* تقييم بالنقاط */
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-size:34px;font-weight:800;color:var(--accent);line-height:1}
+.score span{font-size:14px;color:var(--muted);font-weight:700}
+.dots{display:flex;gap:5px;margin-top:10px}
+.dots button{
+  width:26px;height:12px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0;
+}
+.dots button.on{background:var(--accent)}
+.dots button:hover{background:var(--accent);opacity:.7}
+
+/* جداول مالية */
+.tmoney{grid-template-columns:1.5fr 110px 120px 120px}
+.tmoney .money{font-variant-numeric:tabular-nums}
+.bar-mini{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar-mini i{display:block;height:100%;background:var(--accent)}
+
+/* حالة فارغة */
+.empty{padding:44px 24px;text-align:center;color:var(--muted);font-size:15px}
+
+/* شبكة خيارات الأدوار (شاشة البداية) */
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.role-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;cursor:pointer;text-align:right;font-family:inherit}
+.role-card:hover{border-color:var(--accent)}
+.role-card .t{font-size:16px;font-weight:800}
+.role-card .s{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* شارات صغيرة */
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--grey-bg);color:var(--grey)}
+.tag.green{background:var(--green-bg);color:var(--green)}
+.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.accent{background:var(--accent-soft);color:var(--accent)}
+
+/* صفوف مدمجة */
+.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rows a,.rows div.rowx{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px 20px;border-bottom:1px solid var(--line);font-size:15px}
+.rows a:last-child,.rows div.rowx:last-child{border-bottom:0}
+.rows a:hover{background:var(--bg)}
+.rows .nm{font-weight:800}
+.rows .sub{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.rows .end{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* العملة */
+.mkt{max-width:100%}
+
+@media (max-width:1080px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr}
+  .roles-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .main{padding:20px 16px 92px}
+  .mhead{margin-bottom:18px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:15px 14px}
+  .kpi .v{font-size:23px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .tabs a{white-space:nowrap;padding:10px 12px;font-size:14px}
+  .roles-grid{grid-template-columns:1fr}
+  .rolebox{padding:10px}
+  .rolewho{padding:0 4px 12px}
+  .side{display:none}
+  .mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .tabbar{display:flex}
+}
+
+/* أعمدة الجداول الجديدة */
+.t-case4{grid-template-columns:1.7fr 120px 130px 120px}
+.t-team2{grid-template-columns:1.6fr 130px 90px 130px 100px}
+.m-sub{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:3px}
+.row .money,.row .num{font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+  .t-case4{grid-template-columns:1fr auto}
+  .t-case4 > :nth-child(2), .t-case4 > :nth-child(4){display:none}
+  .t-team2{grid-template-columns:1fr auto}
+  .t-team2 > :nth-child(2), .t-team2 > :nth-child(3), .t-team2 > :nth-child(5){display:none}
+  .tmoney{grid-template-columns:1fr auto}
+  .tmoney > :nth-child(2), .tmoney > :nth-child(3){display:none}
+}
+
+</style>
+</head>
+<body>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">ن</div>
+      <div>
+        <div class="name">مركز النور للعلاج الطبيعي</div>
+        <div class="sub">فرع فوة — كفر الشيخ</div>
+      </div>
+    </div>
+
+    <div class="rolebox">
+      <div class="lbl">الدخول باسم</div>
+      <select id="roleSel" onchange="setRole(this.value)"></select>
+      <div class="note" id="roleNote">نسخة تجريبية — مفيش تسجيل دخول، اختار الدور وشوف صفحته.</div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="side-foot">
+      <select class="mkt" id="mktSide" onchange="setMarket(this.value)" title="العملة والضريبة"></select>
+      <span class="demo-tag">نسخة تجريبية — بيانات وهمية</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mhead">
+      <div class="mh-l">
+        <span class="clinic">مركز النور للعلاج الطبيعي</span>
+        <span class="ctx" id="mhRole">—</span>
+      </div>
+      <div class="mh-r">
+        <select id="roleSelM" onchange="setRole(this.value)"></select>
+        <select class="mkt" id="mktTop" onchange="setMarket(this.value)" title="العملة والضريبة"></select>
+      </div>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modal"></div>
+<div id="toast" class="toast" style="display:none"></div>
+<div id="printArea"></div>
+
+<script>
+
+/* =======================================================================
+   نظام إدارة عيادة علاج طبيعي — عرض تجريبي (بيانات وهمية)
+   كل الأرقام محسوبة من نفس البيانات، فتتطابق الشاشات مع بعضها.
+   ======================================================================= */
+
+/* أساس البيانات التجريبية: أسعار مصرية + 14٪ ض.م.
+   كل الأرقام متخزنة على الأساس ده، والتحويل للعملة التانية بيحصل وقت العرض بس. */
+const BASE_VAT = 0.14;
+const MARKETS = {
+  eg: { cur:"ج.م", rate:1,    vat:0.14, label:"مصر — ج.م + 14٪ ض.م" },
+  ly: { cur:"د.ل", rate:0.10, vat:0,    label:"ليبيا — د.ل بدون ض.م" }
+};
+const CONFIG = {
+  market: "eg",
+  clinic: {
+    name: "مركز النور للعلاج الطبيعي",
+    branch: "فرع فوة — كفر الشيخ",
+    address: "27 شارع الجيش، فوة، كفر الشيخ",
+    phone: "047 256 1140",
+    mobile: "010 2345 6789",
+    taxId: "512-847-963"
+  },
+  demoDate: "2026-12-19"
+};
+const MKT  = () => MARKETS[CONFIG.market] || MARKETS.eg;
+const RATE = () => MKT().rate;
+const VAT  = () => MKT().vat;
+const CUR  = () => MKT().cur;
+
+/* ------------------------- الأقسام والأطباء ------------------------- */
+const DEPTS = [
+  { k:"physio", t:"قسم العلاج الطبيعي", s:"حالات البالغين والإصابات الحركية" },
+  { k:"kids",   t:"قسم الأطفال",        s:"تأخر النمو والتأهيل الحركي للأطفال" }
+];
+const deptOf = k => DEPTS.find(d => d.k === k) || DEPTS[0];
+
+/* الأطباء المحوِّلون — القائمة اللي الاستقبال بيختار منها */
+const DOCTORS = [
+  "د. أحمد فتحي — جراحة عظام",
+  "د. هالة منصور — روماتيزم وتأهيل",
+  "د. عمرو الشريف — مخ وأعصاب",
+  "د. سلمى رشدي — طب الأطفال",
+  "د. خالد عبد العال — إصابات ملاعب",
+  "د. منى الحديدي — باطنة عامة",
+  "بدون تحويل — حالة مباشرة"
+];
+
+const PAY_METHODS = ["كاش", "تحويل"];
+
+/* per: نصيب المعالج من كل جلسة. att: مواعيد الشهر (تأخير/عدم حضور) — منها بيتحسب تقييم الالتزام. */
+const THERAPISTS = [
+  { id: "T1", name: "د. سارة عبد الرحمن", role: "أخصائي علاج طبيعي", room: "غرفة 1",
+    per: 60, att: { late: 4, no: 2 }, rating: 9, hist: [6800, 7400] },
+  { id: "T2", name: "د. محمد الشافعي",    role: "أخصائي تأهيل حركي", room: "غرفة التمارين",
+    per: 55, att: { late: 3, no: 3 }, rating: 9, hist: [5900, 6100] },
+  { id: "T3", name: "د. نهى سليم",        role: "أخصائي علاج يدوي",  room: "غرفة 2",
+    per: 65, att: { late: 5, no: 4 }, rating: 8, hist: [4300, 4500] }
+];
+const TH = { T1: THERAPISTS[0], T2: THERAPISTS[1], T3: THERAPISTS[2] };
+
+const PHASES = ["تقليل الألم", "استعادة المدى الحركي", "التقوية", "التحكم والحس العميق", "المرحلة المتقدمة"];
+
+/* ------------------------- المرضى ------------------------- */
+/* plan: [المكتمل, الإجمالي] لكل مرحلة. مجموع المكتمل = عدد الجلسات المستهلكة من الباقة. */
+const PATIENTS = [
+  {
+    id: "P-1042", name: "محمود سيد إبراهيم", age: 41, sex: "ذكر", phone: "010 2345 6789",
+    city: "فوة", dx: "انزلاق غضروفي قطني (L5-S1)", dxShort: "انزلاق غضروفي قطني",
+    pain: 4, since: "2026-11-24", th: "T1",
+    complaint: "ألم أسفل الظهر يمتد إلى الساق اليسرى، يزيد مع الجلوس الطويل.",
+    plan: [[4,4],[2,6],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-16", th: "T1", s: "الألم نزل من 7 إلى 4، لسه بيزيد آخر النهار.", o: "مدى ثني الجذع 55°، اختبار رفع الساق المستقيمة 40° يسار. لا ضعف عضلي.", a: "تحسن واضح في المرحلة الحادة.", p: "تمرين McKenzie 3 مرات يوميًا، شد قطني لطيف، جلسة كهرباء 20 دقيقة." },
+      { d: "2026-12-12", th: "T1", s: "بقى يقدر يمشي 15 دقيقة بدون توقف.", o: "مدى الحركة اتوسع، الألم 5/10، لا تنميل.", a: "استجابة جيدة للتمارين.", p: "زيادة تكرار تمارين التمدد، متابعة بعد 4 أيام." },
+      { d: "2026-12-05", th: "T1", s: "أول متابعة بعد التقييم، الألم 7/10.", o: "تشنج عضلات قطنية، مدى حركة محدود.", a: "مرحلة حادة، بدء خطة 10 جلسات.", p: "كهرباء + كمادات دافئة + تمارين تنفس وتحرك لطيف." }
+    ]
+  },
+  {
+    id: "P-1038", name: "آية محمد عبد الله", age: 29, sex: "أنثى", phone: "011 9876 5432",
+    city: "دسوق", dx: "إصلاح الرباط الصليبي الأمامي — بعد جراحة", dxShort: "تأهيل بعد جراحة ACL",
+    pain: 5, since: "2026-12-01", th: "T2",
+    complaint: "بعد جراحة ACL من 5 أسابيع، ضعف في عضلة الفخذ وتيبس في الركبة.",
+    plan: [[2,2],[1,6],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-15", th: "T2", s: "بتقدر تثني الركبة 105°، الألم 5/10 في نهاية التمرين.", o: "انخفاض بسيط في تضخم الركبة، قوة الكواد 3/5.", a: "تقدم مناسب للمرحلة.", p: "تمارين سلسلة مغلقة، تحفيز كهربائي للكواد، متابعة أسبوعية." },
+      { d: "2026-12-08", th: "T2", s: "الركبة أقل تورمًا، المشي أفضل.", o: "مدى الحركة 95°، لا إحساس بعدم ثبات.", a: "بدء التقوية التدريجية.", p: "دراجة ثابتة 10 دقائق + تمارين مقاومة خفيفة." }
+    ]
+  },
+  {
+    id: "P-1051", name: "حسن علي عبد الحميد", age: 56, sex: "ذكر", phone: "012 3456 7890",
+    city: "فوة", dx: "التهاب أوتار الكفة المدورة (Rotator Cuff)", dxShort: "التهاب الكفة المدورة",
+    pain: 6, since: "2026-12-10", th: "T3",
+    complaint: "ألم في الكتف الأيمن عند رفع الذراع فوق مستوى الكتف، يزيد بالليل.",
+    plan: [[1,4],[0,4],[0,4],[0,3],[0,3]],
+    notes: [
+      { d: "2026-12-16", th: "T3", s: "الألم الليلي أقل بعد أول جلستين.", o: "رفع أمامي 100° مؤلم، اختبار Neer إيجابي.", a: "التهاب حاد في الوتر فوق الشوكة.", p: "علاج يدوي لطيف للمفصل، تمارين إيزومترية، تجنب الرفع فوق الرأس." }
+    ]
+  },
+  {
+    id: "P-1033", name: "فاطمة إبراهيم السيد", age: 47, sex: "أنثى", phone: "015 5566 7788",
+    city: "كفر الشيخ", dx: "تيبس الكتف — التهاب المحفظة اللاصق", dxShort: "التهاب المحفظة اللاصق",
+    pain: 7, since: "2026-12-05", th: "T1",
+    complaint: "الكتف اليسرى متيبسة، مش قادرة ترفع إيدها أو تلبس لوحدها.",
+    plan: [[0,5],[0,5],[0,4],[0,3],[0,3]],
+    notes: [
+      { d: "2026-12-15", th: "T1", s: "التيبس زي ما هو، الألم 7/10 خصوصًا بالليل.", o: "رفع أمامي 75°، دوران خارجي 10°.", a: "مرحلة التجميد — محتاجة علاج موجات تصادمية مع تحريك.", p: "5 جلسات موجات تصادمية + تمارين مدى حركة منزلية." }
+    ]
+  },
+  {
+    id: "P-1029", name: "عمر خالد شعبان", age: 33, sex: "ذكر", phone: "010 6677 8899",
+    city: "المنصورة", dx: "التهاب جذر عصب رقبي (C6)", dxShort: "جذر عصب رقبي C6",
+    pain: 3, since: "2026-11-15", th: "T2",
+    complaint: "تنميل في الإبهام والسبابة اليمين مع شد في الرقبة والكتف.",
+    plan: [[5,5],[2,5],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-14", th: "T2", s: "التنميل خف بنسبة كبيرة، الألم 3/10.", o: "مدى دوران الرقبة 70° يمين، قوة القبضة طبيعية.", a: "تحسن في الأعراض الجذرية.", p: "تمارين تقوية عضلات الرقبة العميقة، تصحيح وضعية المكتب." },
+      { d: "2026-12-07", th: "T2", s: "بيشتغل 8 ساعات على اللابتوب.", o: "شد في العضلة شبه المنحرفة اليمنى.", a: "عامل وضعية واضح.", p: "إرشادات محطة العمل + تمارين شد يومية." }
+    ]
+  },
+  {
+    id: "P-1045", name: "نجلاء مصطفى كامل", age: 62, sex: "أنثى", phone: "011 2233 4455",
+    city: "فوة", dx: "خشونة الركبة (Gonarthrosis) — الدرجة الثانية", dxShort: "خشونة الركبة",
+    pain: 6, since: "2026-11-02", th: "T1",
+    complaint: "ألم في الركبتين مع المشي والطلوع، تيبس صباحي نص ساعة.",
+    plan: [[4,4],[4,4],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-12", th: "T1", s: "بتقدر تصعد السلم بمساعدة، الألم 6/10.", o: "مدى ثني الركبة 115°، طقطقة مسموعة.", a: "خشونة متوسطة مع ضعف في عضلات الفخذ.", p: "تقوية الكواد والألوية، كهرباء تحفيزية، ليزر موضعي." },
+      { d: "2026-12-06", th: "T1", s: "التيبس الصباحي قل لـ 15 دقيقة.", o: "تحسن طفيف في المشي 6 دقائق.", a: "استجابة جيدة للبرنامج.", p: "الاستمرار مع زيادة المقاومة تدريجيًا." }
+    ]
+  },
+  {
+    id: "P-1055", name: "أحمد سمير فؤاد", age: 24, sex: "ذكر", phone: "012 7788 9900",
+    city: "دسوق", dx: "التواء أربطة الكاحل — الدرجة الثانية", dxShort: "التواء الكاحل",
+    pain: 2, since: "2026-12-10", th: "T3",
+    complaint: "التواء كاحل أثناء كرة القدم من 10 أيام، ورم خفيف وعدم ثبات.",
+    plan: [[2,2],[0,3],[0,3],[0,2],[0,2]],
+    notes: [
+      { d: "2026-12-17", th: "T3", s: "الورم خلص تقريبًا، الألم 2/10.", o: "اختبار الكاحل الأمامي سلبي الآن.", a: "مرحلة إعادة التأهيل الوظيفي.", p: "تمارين توازن على قدم واحدة، عودة تدريجية للجري." }
+    ]
+  },
+  {
+    id: "P-1036", name: "هالة يوسف رشاد", age: 38, sex: "أنثى", phone: "015 6677 8899",
+    city: "فوة", dx: "التهاب اللفافة الأخمصية", dxShort: "التهاب اللفافة الأخمصية",
+    pain: 5, since: "2026-12-08", th: "T2",
+    complaint: "ألم في كعب القدم أول ما تصحى من النوم، بيقل بعد شوية مشي.",
+    plan: [[3,3],[1,4],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-14", th: "T2", s: "ألم الصبح قل من 8 إلى 5.", o: "ألم عند الضغط على اللفافة، مدى ثني أصابع القدم محدود.", a: "تحسن تدريجي.", p: "تمارين شد اللفافة والوتر الأخيلي، كرة تدليك، متابعة." }
+    ]
+  },
+  {
+    id: "P-1060", name: "إسلام طارق عبد العزيز", age: 30, sex: "ذكر", phone: "010 9988 7766",
+    city: "كفر الشيخ", dx: "شد عضلي قطني حاد", dxShort: "شد قطني حاد",
+    pain: 8, since: "2026-12-05", th: "T3",
+    complaint: "شد مفاجئ في الظهر بعد رفع وزن، مش قادر ينحني.",
+    plan: [[1,2],[0,3],[0,3],[0,2],[0,2]],
+    notes: [
+      { d: "2026-12-05", th: "T3", s: "ألم شديد 8/10 بعد رفع شنطة تقيلة.", o: "تشنج في العضلات القطنية، مدى حركة محدود جدًا.", a: "شد عضلي حاد بدون أعراض جذرية.", p: "علاج يدوي لطيف + تمارين تنفس + إرشادات الحركة." }
+    ]
+  },
+  {
+    id: "P-1048", name: "شيماء رمضان محمد", age: 35, sex: "أنثى", phone: "011 4455 6677",
+    city: "فوة", dx: "متلازمة النفق الرسغي", dxShort: "النفق الرسغي",
+    pain: 4, since: "2026-12-03", th: "T1",
+    complaint: "تنميل في صوابع الإيد اليمين بالليل، بيصحّيها من النوم.",
+    plan: [[2,2],[1,2],[0,3],[0,2],[0,2]],
+    notes: [
+      { d: "2026-12-15", th: "T1", s: "التنميل الليلي قل بشكل واضح.", o: "اختبار Phalen إيجابي بشكل أخف، قوة القبضة طبيعية.", a: "تحسن في المرحلة الحادة.", p: "جبيرة ليلية + تمارين انزلاق العصب، جلسة كهرباء." }
+    ]
+  },
+  {
+    id: "P-1057", name: "ياسر عبد الفتاح حسن", age: 68, sex: "ذكر", phone: "012 8899 0011",
+    city: "دسوق", dx: "تأهيل بعد جلطة دماغية — شلل نصفي أيمن", dxShort: "تأهيل بعد جلطة",
+    pain: 1, since: "2026-12-01", th: "T2",
+    complaint: "ضعف في النصف الأيمن بعد جلطة من شهرين، محتاج تأهيل مشي وتوازن.",
+    plan: [[3,3],[2,4],[0,6],[0,4],[0,4]],
+    notes: [
+      { d: "2026-12-13", th: "T2", s: "بقى يقف لوحده 30 ثانية بمساعدة بسيطة.", o: "قوة الطرف الأيمن 3/5، توازن جلوس جيد.", a: "تحسن في التحكم الحركي.", p: "تدريب مشي بمساعدة، تمارين توازن، متابعة أسبوعية." },
+      { d: "2026-12-06", th: "T2", s: "الأسرة بتساعده في المشي داخل البيت.", o: "ضعف في رفع القدم اليمين.", a: "يحتاج تدريب على نمط المشي.", p: "تدريب على المشي الجانبي + تمارين مدى حركة." }
+    ]
+  },
+  {
+    id: "P-1062", name: "مروة أشرف سليمان", age: 27, sex: "أنثى", phone: "010 1122 3344",
+    city: "فوة", dx: "عرق النسا — انضغاط جذر L4-L5", dxShort: "عرق النسا",
+    pain: 6, since: "2026-12-14", th: "T1",
+    complaint: "ألم بيمشي من الظهر على الساق اليمين لحد القدم، بيزيد مع الكحة.",
+    plan: [[0,6],[0,6],[0,4],[0,3],[0,3]],
+    notes: [
+      { d: "2026-12-14", th: "T1", s: "أول زيارة، الألم 6/10 مع تنميل في القدم.", o: "اختبار رفع الساق المستقيمة 45° إيجابي يمين.", a: "ضغط على جذر العصب، بدون ضعف حركي.", p: "بدء باقة 6 جلسات: كهرباء + تمارين تحرير العصب." }
+    ]
+  }
+];
+
+
+/* ------------------------- بيانات الاستقبال لكل حالة ------------------------- */
+/* doctor: الطبيب المحوّل · pay: طريقة الدفع · sessions0/done0 للحالات اللي من غير باقة */
+const ENRICH = {
+  "P-1042": { doctor:"د. أحمد فتحي — جراحة عظام",  pay:"كاش",   prev:true,  prevNote:"علاج طبيعي لمدة أسبوعين في عيادة خاصة قبل كده." },
+  "P-1038": { doctor:"د. خالد عبد العال — إصابات ملاعب", pay:"تحويل", prev:false, prevNote:"" },
+  "P-1051": { doctor:"د. أحمد فتحي — جراحة عظام",  pay:"كاش",   prev:false, prevNote:"" },
+  "P-1033": { doctor:"د. هالة منصور — روماتيزم وتأهيل", pay:"كاش", prev:true, prevNote:"جلسات موجات تصادمية في مستشفى عام." },
+  "P-1029": { doctor:"د. عمرو الشريف — مخ وأعصاب", pay:"تحويل", prev:false, prevNote:"" },
+  "P-1045": { doctor:"د. هالة منصور — روماتيزم وتأهيل", pay:"تحويل", prev:true, prevNote:"حقن مفصل الركبة مرتين." },
+  "P-1055": { doctor:"د. خالد عبد العال — إصابات ملاعب", pay:"كاش", prev:false, prevNote:"" },
+  "P-1036": { doctor:"د. أحمد فتحي — جراحة عظام",  pay:"كاش",   prev:false, prevNote:"" },
+  "P-1060": { doctor:"بدون تحويل — حالة مباشرة",   pay:"كاش",   prev:false, prevNote:"" },
+  "P-1048": { doctor:"د. عمرو الشريف — مخ وأعصاب", pay:"كاش",   prev:false, prevNote:"" },
+  "P-1057": { doctor:"د. عمرو الشريف — مخ وأعصاب", pay:"تحويل", prev:true,  prevNote:"تأهيل في مستشفى لمدة شهر بعد الجلطة." },
+  "P-1062": { doctor:"د. أحمد فتحي — جراحة عظام",  pay:"كاش",   prev:false, prevNote:"" }
+};
+
+/* حالات إضافية من الاستقبال — قسم الأطفال وقسم البالغين */
+const EXTRA_RAW = [
+  ["P-1083","physio","ريهام عادل الشافعي",34,"أنثى","010 7711 2244","فوة","ألم كتف أيمن بعد حمل متكرر","ألم الكتف",4,"2026-12-19","T3","د. أحمد فتحي — جراحة عظام","كاش",8,0,"ألم في الكتف الأيمن عند الرفع، من أسبوعين"],
+  ["P-1084","kids","مالك هشام عبد اللطيف",5,"ذكر","011 6622 8899","دسوق","تأخر حركي بسيط","تأخر حركي",2,"2026-12-19","T2","د. سلمى رشدي — طب الأطفال","تحويل",8,0,"محتاج تدريب على التوازن والمشي"],
+  ["P-1071","kids","يوسف أحمد سليم",6,"ذكر","010 5544 3321","فوة","تأخر نمو حركي بسيط","تأخر نمو حركي",3,"2026-12-17","T2","د. سلمى رشدي — طب الأطفال","كاش",8,3,"ضعف في التوازن وصعوبة في طلوع السلم"],
+  ["P-1072","kids","ملك محمود رشدي",4,"أنثى","011 2233 4411","دسوق","شلل دماغي — شلل نصفي أيسر","شلل دماغي",2,"2026-12-16","T2","د. سلمى رشدي — طب الأطفال","تحويل",12,2,"تيبس في الطرف الأيسر وميل أثناء المشي"],
+  ["P-1073","kids","عمر إبراهيم الشرقاوي",9,"ذكر","012 7788 1122","كفر الشيخ","جنف بسيط في العمود الفقري","جنف بسيط",2,"2026-12-15","T1","د. سلمى رشدي — طب الأطفال","كاش",6,1,"انحناء ملحوظ في الظهر من ناحية واحدة"],
+  ["P-1074","physio","سامي عبد الرحمن حسن",45,"ذكر","015 6677 8899","فوة","ألم أسفل الظهر المزمن","ألم أسفل الظهر",5,"2026-12-14","T1","د. أحمد فتحي — جراحة عظام","كاش",10,4,"ألم مستمر من 8 شهور بيزيد مع الوقوف"],
+  ["P-1075","physio","منى صبري عبد الله",52,"أنثى","010 9988 4455","دسوق","التهاب وتر أخيلي","التهاب الوتر الأخيلي",4,"2026-12-13","T3","د. خالد عبد العال — إصابات ملاعب","تحويل",6,2,"ألم في الكعب الخلفي مع المشي الطويل"],
+  ["P-1076","kids","آدم خالد فؤاد",3,"ذكر","011 4455 9988","فوة","تأخر في المشي","تأخر في المشي",1,"2026-12-12","T2","د. سلمى رشدي — طب الأطفال","كاش",8,0,"لسه مابيمشيش لوحده في سنه"],
+  ["P-1077","physio","هشام عبد الحميد سعد",38,"ذكر","012 3344 5566","كفر الشيخ","إصابة رباط صليبي — قبل الجراحة","إصابة ACL",6,"2026-12-11","T3","د. خالد عبد العال — إصابات ملاعب","كاش",6,2,"عدم ثبات في الركبة بعد كورة"],
+  ["P-1078","physio","أميرة يوسف كامل",31,"أنثى","010 2233 6677","فوة","ألم رقبة وصداع توتري","ألم رقبة",3,"2026-12-10","T1","د. عمرو الشريف — مخ وأعصاب","كاش",6,3,"شد في الرقبة وصداع آخر اليوم"],
+  ["P-1079","kids","ليلى مصطفى عادل",7,"أنثى","015 8899 2233","دسوق","استدارة كتفين — وضعية","وضعية الكتفين",2,"2026-12-09","T2","د. سلمى رشدي — طب الأطفال","تحويل",6,1,"جلوس طويل على التابلت ووضعية غلط"],
+  ["P-1080","physio","طارق سعيد الشامي",60,"ذكر","011 6677 2233","فوة","خشونة الركبة — الدرجة الثالثة","خشونة الركبة",7,"2026-12-08","T3","د. أحمد فتحي — جراحة عظام","تحويل",10,3,"ألم شديد في الركبتين وصعوبة في الوقوف"],
+  ["P-1081","physio","ندى عبد الله رمضان",26,"أنثى","010 3344 7788","كفر الشيخ","التهاب اللفافة الأخمصية","التهاب اللفافة",4,"2026-12-07","T2","د. خالد عبد العال — إصابات ملاعب","كاش",4,1,"ألم في الكعب الصبح"],
+  ["P-1082","kids","زياد وليد عبد الغني",5,"ذكر","012 5566 3311","فوة","تأخر كلام وحركة دقيقة","تأخر نمو",2,"2026-12-06","T2","د. سلمى رشدي — طب الأطفال","كاش",8,2,"محتاج تدريب على المهارات الحركية الدقيقة"]
+];
+const UNASSIGNED = ["P-1083","P-1084"];
+const EXTRA_CASES = EXTRA_RAW.map(([id,dept,name,age,sex,phone,city,dx,dxShort,pain,since,th,doctor,pay,sessions,done,complaint]) => ({
+  id, dept, name, age, sex, phone, city, dx, dxShort, pain, since, th, doctor, pay,
+  complaint, plan:null, notes:[], sessions0:sessions, done0:done, prev:false, prevNote:"",
+  assigned: !UNASSIGNED.includes(id)
+}));
+
+/* كل الحالات في مكان واحد */
+const CASES = [
+  ...PATIENTS.map(p => {
+    const e = ENRICH[p.id] || { doctor:DOCTORS[6], pay:"كاش", prev:false, prevNote:"" };
+    return { ...p, dept:"physio", doctor:e.doctor, pay:e.pay, prev:e.prev, prevNote:e.prevNote, sessions0:0, done0:0, assigned:true };
+  }),
+  ...EXTRA_CASES
+];
+
+
+/* حالات اتقفلت (خلصت أو اتحالت): التاريخ اللي اتقفلت فيه */
+const CLOSED = {
+  "P-1055": "2026-12-17",
+  "P-1048": "2026-12-16",
+  "P-1060": "2026-12-14",
+  "P-1073": "2026-12-18"
+};
+CASES.forEach(c => { if (CLOSED[c.id]) { c.closed = true; c.closedDate = CLOSED[c.id]; } });
+
+/* ------------------------- مرفقات جاهزة للعرض ------------------------- */
+function fakeScan(label){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2733"/><stop offset="1" stop-color="#070b10"/>
+    </linearGradient></defs>
+    <rect width="720" height="520" fill="url(#g)"/>
+    <g fill="none" stroke="#93a8bd" stroke-width="9" opacity="0.8">
+      <ellipse cx="360" cy="250" rx="130" ry="180"/>
+      <path d="M275 120 q85 -45 170 0"/>
+      <path d="M360 70 v360" stroke-width="5" opacity="0.5"/>
+      <path d="M235 210 q125 60 250 0" stroke-width="5" opacity="0.45"/>
+    </g>
+    <text x="360" y="480" fill="#b9c9d8" font-size="22" font-family="sans-serif" text-anchor="middle">${label}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const SEED_FILES = {
+  "P-1042": [
+    { name:"أشعة رنين مغناطيسي — قطني", kind:"image", date:"2026-11-24", label:"MRI — L5-S1", size:640000 },
+    { name:"تقرير الطبيب المحول.pdf", kind:"pdf", date:"2026-11-24", size:318000 },
+    { name:"تحاليل دم.pdf", kind:"pdf", date:"2026-11-24", size:142000 }
+  ],
+  "P-1038": [
+    { name:"أشعة ركبة — بعد الجراحة", kind:"image", date:"2026-12-01", label:"X-Ray — Knee", size:520000 },
+    { name:"تقرير جراحة ACL.pdf", kind:"pdf", date:"2026-12-01", size:410000 }
+  ],
+  "P-1051": [
+    { name:"أشعة موجات صوتية — كتف", kind:"image", date:"2026-12-10", label:"US — Shoulder", size:480000 }
+  ],
+  "P-1072": [
+    { name:"تقرير مخ وأعصاب.pdf", kind:"pdf", date:"2026-12-16", size:220000 }
+  ]
+};
+Object.entries(SEED_FILES).forEach(([pid, list]) => {
+  const c = CASES.find(x => x.id === pid);
+  if (!c) return;
+  c.files = list.map((f, i) => ({
+    id: "S" + pid + "-" + i, name: f.name, kind: f.kind, size: f.size, date: f.date,
+    src: f.kind === "image" ? fakeScan(f.label || f.name) : null
+  }));
+});
+
+/* ------------------------- الباقات ------------------------- */
+/* used = الجلسات المستهلكة. الفاتورة المرتبطة بتتولد من الباقة نفسها. */
+const PACKAGES = [
+  { id:"PKG-1042",  pid:"P-1042", name:"باقة 10 جلسات علاج طبيعي", sessions:10, used:6, price:4000, date:"2026-12-09", expiry:"2027-01-08", paid:4560, m:"كاش" },
+  { id:"PKG-1042B", pid:"P-1042", name:"باقة 4 جلسات إضافية",     sessions:4,  used:0, price:1600, date:"2026-12-16", expiry:"2027-01-15", paid:1824, m:"كاش" },
+  { id:"PKG-1038",  pid:"P-1038", name:"باقة 6 جلسات تأهيل حركي",  sessions:6,  used:3, price:2500, date:"2026-12-08", expiry:"2027-01-07", paid:1500, m:"إنستاباي" },
+  { id:"PKG-1051",  pid:"P-1051", name:"باقة 4 جلسات علاج يدوي",   sessions:4,  used:1, price:2000, date:"2026-12-11", expiry:"2027-01-10", paid:2280, m:"كاش" },
+  { id:"PKG-1033",  pid:"P-1033", name:"باقة 5 جلسات موجات تصادمية", sessions:5, used:0, price:2300, date:"2026-12-05", expiry:"2027-01-04", paid:0,    m:"—" },
+  { id:"PKG-1029",  pid:"P-1029", name:"باقة 10 جلسات علاج طبيعي", sessions:10, used:7, price:4000, date:"2026-12-04", expiry:"2027-01-03", paid:2500, m:"كاش" },
+  { id:"PKG-1045",  pid:"P-1045", name:"باقة 10 جلسات (كهرباء + ليزر)", sessions:10, used:8, price:3300, date:"2026-12-01", expiry:"2026-12-31", paid:3420, m:"بطاقة" },
+  { id:"PKG-1055",  pid:"P-1055", name:"باقة 3 جلسات علاج طبيعي",  sessions:3,  used:2, price:1200, date:"2026-12-06", expiry:"2027-01-05", paid:1368, m:"إنستاباي" },
+  { id:"PKG-1036",  pid:"P-1036", name:"باقة 10 جلسات علاج طبيعي", sessions:10, used:4, price:4000, date:"2026-12-07", expiry:"2027-01-06", paid:1800, m:"كاش" },
+  { id:"PKG-1060",  pid:"P-1060", name:"باقة جلسين علاج يدوي",     sessions:2,  used:1, price:1100, date:"2026-12-03", expiry:"2027-01-02", paid:1254, m:"فودافون كاش" },
+  { id:"PKG-1048",  pid:"P-1048", name:"باقة 4 جلسات كهرباء",      sessions:4,  used:3, price:1100, date:"2026-12-03", expiry:"2027-01-02", paid:1254, m:"كاش" },
+  { id:"PKG-1057",  pid:"P-1057", name:"باقة 10 جلسات تأهيل حركي", sessions:10, used:5, price:4000, date:"2026-12-01", expiry:"2026-12-31", paid:4560, m:"تحويل بنكي" },
+  { id:"PKG-1062",  pid:"P-1062", name:"باقة 6 جلسات علاج طبيعي",  sessions:6,  used:0, price:2500, date:"2026-12-14", expiry:"2027-01-13", paid:1000, m:"إنستاباي" }
+];
+
+/* ------------------------- المواعيد ------------------------- */
+/* status: done | waiting | arrived | noshow | upcoming */
+const APPOINTMENTS = [
+  { day:0, time:"09:00", pid:"P-1042", type:"علاج طبيعي + كهرباء", th:"T1", room:"غرفة 1",        status:"done" },
+  { day:0, time:"09:30", pid:"P-1038", type:"تمارين تأهيل",         th:"T2", room:"غرفة التمارين", status:"done" },
+  { day:0, time:"10:00", pid:"P-1051", type:"علاج يدوي",            th:"T3", room:"غرفة 2",        status:"done" },
+  { day:0, time:"10:30", pid:"P-1033", type:"موجات تصادمية",        th:"T1", room:"غرفة 1",        status:"waiting" },
+  { day:0, time:"11:00", pid:"P-1029", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"arrived" },
+  { day:0, time:"11:30", pid:"P-1045", type:"كهرباء + ليزر",        th:"T1", room:"غرفة الكهرباء", status:"noshow" },
+  { day:0, time:"12:00", pid:"P-1055", type:"علاج طبيعي",           th:"T3", room:"غرفة 2",        status:"arrived" },
+  { day:0, time:"12:30", pid:"P-1036", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"waiting" },
+  { day:0, time:"13:00", pid:"P-1060", type:"علاج يدوي",            th:"T3", room:"غرفة 2",        status:"upcoming" },
+  { day:0, time:"14:00", pid:"P-1048", type:"كهرباء",               th:"T1", room:"غرفة الكهرباء", status:"upcoming" },
+  { day:0, time:"14:30", pid:"P-1057", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"upcoming" },
+  { day:0, time:"15:00", pid:"P-1062", type:"علاج طبيعي",           th:"T1", room:"غرفة 1",        status:"upcoming" },
+  { day:1, time:"09:00", pid:"P-1042", type:"علاج طبيعي",           th:"T1", room:"غرفة 1",        status:"upcoming" },
+  { day:1, time:"09:30", pid:"P-1038", type:"تمارين تأهيل",         th:"T2", room:"غرفة التمارين", status:"upcoming" },
+  { day:1, time:"10:30", pid:"P-1029", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"upcoming" },
+  { day:1, time:"11:00", pid:"P-1045", type:"كهرباء + ليزر",        th:"T1", room:"غرفة الكهرباء", status:"upcoming" },
+  { day:1, time:"12:00", pid:"P-1057", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"upcoming" },
+  { day:1, time:"13:30", pid:"P-1036", type:"تمارين",               th:"T2", room:"غرفة التمارين", status:"upcoming" },
+  { day:1, time:"14:00", pid:"P-1048", type:"كهرباء",               th:"T1", room:"غرفة الكهرباء", status:"upcoming" }
+];
+
+/* ------------------------- فواتير الجلسات المفردة ------------------------- */
+/* items: [البيان، الكمية، سعر الوحدة] — الخصم بكمية أو سعر سالب. */
+const SESSION_INVOICES = [
+  { d:"2026-12-02", pid:"P-1042", items:[["تقييم أولي",1,300],["جلسة علاج طبيعي",2,450]], paid:1368, m:"كاش" },
+  { d:"2026-12-04", pid:"P-1051", items:[["تقييم أولي",1,300],["جلسة علاج يدوي",1,550]], paid:969,  m:"كاش" },
+  { d:"2026-12-05", pid:"P-1036", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"إنستاباي" },
+  { d:"2026-12-06", pid:"P-1057", items:[["تقرير طبي مفصل",1,400]], paid:456, m:"كاش" },
+  { d:"2026-12-06", pid:"P-1051", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-07", pid:"P-1045", items:[["جلسة كهرباء علاجية",4,300]], paid:1368, m:"كاش" },
+  { d:"2026-12-08", pid:"P-1057", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-08", pid:"P-1033", items:[["جلسة موجات تصادمية",1,500]], paid:570, m:"كاش" },
+  { d:"2026-12-09", pid:"P-1029", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-09", pid:"P-1055", items:[["جلسة علاج طبيعي",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-10", pid:"P-1048", items:[["جلسة كهرباء علاجية",2,300]], paid:684, m:"كاش" },
+  { d:"2026-12-10", pid:"P-1045", items:[["جلسة ليزر موضعي",2,350],["جلسة كهرباء علاجية",2,300]], paid:1482, m:"بطاقة" },
+  { d:"2026-12-10", pid:"P-1057", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-11", pid:"P-1057", items:[["جلسة تمارين وتأهيل",3,450]], paid:1539, m:"كاش" },
+  { d:"2026-12-11", pid:"P-1060", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-12", pid:"P-1036", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"إنستاباي" },
+  { d:"2026-12-12", pid:"P-1042", items:[["جلسة كهرباء علاجية",3,300]], paid:1026, m:"كاش" },
+  { d:"2026-12-12", pid:"P-1051", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-12", pid:"P-1055", items:[["جلسة علاج طبيعي",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-14", pid:"P-1060", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"فودافون كاش" },
+  { d:"2026-12-15", pid:"P-1045", items:[["جلسة كهرباء علاجية",2,300],["جلسة ليزر موضعي",2,350]], paid:1482, m:"كاش" },
+  { d:"2026-12-15", pid:"P-1033", items:[["جلسة موجات تصادمية",2,500]], paid:1140, m:"كاش" },
+  { d:"2026-12-15", pid:"P-1062", items:[["تقييم أولي",1,300],["جلسة علاج طبيعي",1,450]], paid:855, m:"كاش" },
+  { d:"2026-12-16", pid:"P-1048", items:[["جلسة كهرباء علاجية",2,300]], paid:684, m:"كاش" },
+  { d:"2026-12-16", pid:"P-1057", items:[["جلسة تمارين وتأهيل",3,450]], paid:1539, m:"كاش" },
+  { d:"2026-12-17", pid:"P-1051", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-17", pid:"P-1036", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"إنستاباي" },
+  { d:"2026-12-17", pid:"P-1048", items:[["جلسة كهرباء علاجية",2,300]], paid:684, m:"كاش" },
+  { d:"2026-12-17", pid:"P-1045", items:[["جلسة كهرباء علاجية",2,300],["جلسة ليزر موضعي",1,350]], paid:1083, m:"كاش" },
+  { d:"2026-12-18", pid:"P-1042", items:[["جلسة كهرباء علاجية",2,300],["جلسة علاج طبيعي",1,450]], paid:1197, m:"كاش" },
+  { d:"2026-12-18", pid:"P-1029", items:[["جلسة علاج يدوي",2,550]], paid:1254, m:"كاش" },
+  { d:"2026-12-18", pid:"P-1057", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-18", pid:"P-1036", items:[["جلسة تمارين وتأهيل",2,450]], paid:1026, m:"كاش" },
+  { d:"2026-12-19", pid:"P-1062", items:[["جلسة علاج طبيعي",1,450]], paid:513, m:"كاش" }
+];
+
+/* الفواتير = فواتير الباقات + فواتير الجلسات، مرقّمة ومرتّبة زمنيًا */
+const RAW_INVOICES = [
+  ...PACKAGES.map(p => ({ d:p.date, pid:p.pid, items:[[p.name,1,p.price]], paid:p.paid, m:p.m, k:p.id })),
+  ...SESSION_INVOICES.map(x => ({ ...x, k:null }))
+];
+const INVOICES = RAW_INVOICES
+  .map((x,i) => ({ ...x, i }))
+  .sort((a,b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i))
+  .map((x,n) => ({
+    ...x, date:x.d, no:"INV-2026-" + String(101 + n).padStart(4,"0"),
+    items: x.items.map(([desc,qty,unit]) => ({ desc, qty, unit }))
+  }));
+
+/* ------------------------- أرقام الشهر ------------------------- */
+const MONTH_SERIES = [
+  { m:"يوليو",  v:44200 },
+  { m:"أغسطس",  v:47800 },
+  { m:"سبتمبر", v:50600 },
+  { m:"أكتوبر", v:56900 },
+  { m:"نوفمبر", v:53400 },
+  { m:"ديسمبر", v:null }
+];
+const PROFIT_SERIES = [
+  { m:"يوليو",  v:2400 },
+  { m:"أغسطس",  v:4900 },
+  { m:"سبتمبر", v:7300 },
+  { m:"أكتوبر", v:11600 },
+  { m:"نوفمبر", v:8900 },
+  { m:"ديسمبر", v:null }
+];
+const MONTH_SESSIONS_BY_TYPE = [
+  { k:"كهرباء علاجية", n:43 },
+  { k:"تمارين وتأهيل", n:40 },
+  { k:"علاج يدوي",     n:26 },
+  { k:"موجات تصادمية", n:18 },
+  { k:"ليزر موضعي",    n:10 }
+];
+
+/* ------------------------- الرواتب ------------------------- */
+/* per: نصيب الطبيب من كل جلسة. ins: تأمينات. adv: سلفة. */
+const STAFF = [
+  { name:"د. سارة عبد الرحمن", role:"أخصائي علاج طبيعي", th:"T1", base:4500, per:60, bonus:500, ins:495, adv:0,   status:"paid" },
+  { name:"د. محمد الشافعي",    role:"أخصائي تأهيل حركي", th:"T2", base:4000, per:55, bonus:0,   ins:440, adv:0,   status:"paid" },
+  { name:"د. نهى سليم",        role:"أخصائي علاج يدوي",  th:"T3", base:3800, per:65, bonus:300, ins:418, adv:500, status:"pending" },
+  { name:"منى عبد الحكيم",     role:"استقبال وتنسيق مواعيد", th:null, base:5200, per:0, bonus:200, ins:572, adv:0, status:"paid" },
+  { name:"كريم فتحي",          role:"محاسب (دوام جزئي)", th:null, base:3800, per:0, bonus:0,   ins:0,   adv:0, status:"paid" },
+  { name:"هدى محمود",          role:"مساعدة عيادة",      th:null, base:3400, per:0, bonus:0,   ins:374, adv:0, status:"paid" },
+  { name:"أحمد عبد اللطيف",    role:"خدمات ونظافة",      th:null, base:3000, per:0, bonus:0,   ins:330, adv:0, status:"pending" }
+];
+
+/* ------------------------- مصاريف التشغيل ------------------------- */
+const COSTS = [
+  { k:"إيجار العيادة",          v:8500 },
+  { k:"كهرباء ومياه",           v:2200 },
+  { k:"مستلزمات طبية",          v:3400 },
+  { k:"صيانة أجهزة",            v:1200 },
+  { k:"إنترنت وبرامج",          v:600  },
+  { k:"نظافة ومستلزمات مكتبية", v:900  },
+  { k:"تسويق وإعلانات",         v:1500 },
+  { k:"تأمين المسؤولية الطبية", v:600  }
+];
+
+
+/* ------------------------- حسابات مشتركة ------------------------- */
+const sum = (a,f) => a.reduce((s,x) => s + f(x), 0);
+const grossOf = inv => sum(inv.items, it => it.qty * it.unit);
+const totalOf = inv => Math.round(grossOf(inv) * (1 + VAT()));
+/* الدفعة متخزنة كنسبة من الفاتورة، عشان لو الضريبة اتغيرت الحساب يفضل مظبوط */
+const paidOf = inv => Math.round(grossOf(inv) * (1 + VAT()) * (inv.pr || 0));
+const setPaid = (inv, amt) => { const b = grossOf(inv) * (1 + VAT()); inv.pr = b ? amt / b : 0; };
+const paidTotal = () => sum(INVOICES, i => paidOf(i));
+const dueList = () => INVOICES.filter(i => paidOf(i) < totalOf(i));
+const dueTotal = () => sum(dueList(), i => totalOf(i) - paidOf(i));
+/* جلسات المعالج في الشهر = جلسات الباقات المكتملة على حالاته + الجلسات المفردة المفوترة على حالاته.
+   كل رقم في صفحته وفي التقرير وفي الرواتب بيتحسب من نفس المصدر ده. */
+const walkInOfCase = pid => sum(SESSION_INVOICES.filter(i => i.pid === pid), i => sum(i.items, it => /جلسة/.test(it.desc || it[0] || '') ? (it.qty || it[1] || 0) : 0));
+const pkgDoneOfTh = thId => sum(CASES.filter(c => c.th === thId), c => caseSessions(c).done);
+const walkInOfTh  = thId => sum(CASES.filter(c => c.th === thId), c => walkInOfCase(c.id));
+const sessionsOf  = thId => pkgDoneOfTh(thId) + walkInOfTh(thId);
+const sessionsTotal = () => sum(THERAPISTS, t => sessionsOf(t.id));
+const shareOfCase = c => TH[c.th] ? TH[c.th].per * (caseSessions(c).done + walkInOfCase(c.id)) : 0;
+const netStaff = s => s.base + (s.th ? s.per * sessionsOf(s.th) : 0) + s.bonus - s.ins - s.adv;
+const payrollTotal = () => sum(STAFF, netStaff);
+const costsTotal = () => sum(COSTS, c => c.v);
+const netProfit = () => paidTotal() - payrollTotal() - costsTotal();
+const margin = () => Math.round(netProfit() / paidTotal() * 100);
+const byId = id => CASES.find(p => p.id === id);
+const thName = id => TH[id] ? TH[id].name : "";
+const invoiceByNo = no => INVOICES.find(i => i.no === no);
+const invoiceByKey = k => INVOICES.find(i => i.k === k);
+const pkgsOf = pid => PACKAGES.filter(p => p.pid === pid);
+const invoicesOf = pid => INVOICES.filter(i => i.pid === pid);
+const pkgPaid = p => { const inv = invoiceByKey(p.id); return inv ? paidOf(inv) : 0; };
+const pkgTotal = p => Math.round(p.price * (1 + VAT()));
+INVOICES.forEach(i => { const b = grossOf(i) * (1 + BASE_VAT); i.pr = b ? i.paid / b : 0; });
+
+/* ---------- جلسات الحالة ---------- */
+/* لو الحالة عليها باقة، عدد الجلسات بيتحسب من الباقة نفسها.
+   غير كده من عدد الجلسات المكتوب في الفورم. */
+function caseSessions(c){
+  const ps = pkgsOf(c.id);
+  if (ps.length) return { total: sum(ps, p => p.sessions), done: sum(ps, p => p.used) };
+  return { total: c.sessions0 || 0, done: c.done0 || 0 };
+}
+function setDone(c, n){
+  const ps = pkgsOf(c.id);
+  const total = caseSessions(c).total;
+  let left = Math.max(0, Math.min(Math.round(n), total));
+  if (!ps.length){ c.done0 = left; return; }
+  ps.forEach(p => { const take = Math.min(left, p.sessions); p.used = take; left -= take; });
+}
+function syncPlan(c, done){
+  if (!c.plan) return;
+  let left = done;
+  c.plan = c.plan.map(([d,t]) => { const take = Math.min(left, t); left -= take; return [take, t]; });
+}
+function markSession(c, n){
+  setDone(c, n);
+  syncPlan(c, caseSessions(c).done);
+}
+function setCaseTotal(c, n){
+  const v = Math.max(1, Math.round(n) || 1);
+  const ps = pkgsOf(c.id);
+  if (ps.length){ ps[0].sessions = Math.max(1, ps[0].sessions + (v - caseSessions(c).total)); }
+  else { c.sessions0 = v; }
+  const done = caseSessions(c).done;
+  if (done > v) setDone(c, v);
+  syncPlan(c, caseSessions(c).done);
+}
+const casesToday = () => CASES.filter(c => c.since === CONFIG.demoDate).length;
+const casesByDept = k => CASES.filter(c => c.dept === k);
+
+</script>
+<script>
+/* =======================================================================
+   الواجهة — نسخة الأدوار.
+   كل دور بيشوف صفحاته هو بس، والباقي مقفول عليه.
+   ======================================================================= */
+
+const nf = n => Number(n).toLocaleString('en-US');
+const num = n => nf(Math.round(Number(n) * RATE()));
+const money = n => num(n) + ' ' + CUR();
+const compact = n => { const v = Math.round(Number(n) * RATE()); return v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1) + ' ألف' : nf(v); };
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fmtDate = d => { if(!d) return ''; const [y,m,dd] = d.split('-'); return `${Number(dd)} ${MONTHS[Number(m)-1]} ${y}`; };
+const ltr = s => `<span dir="ltr" style="unicode-bidi:isolate">${s}</span>`;
+const TODAY = 'السبت 19 ديسمبر 2026';
+const TOMORROW = 'الأحد 20 ديسمبر 2026';
+
+const ICON = {
+  overview:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/>',
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
+  desk:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/>',
+  admin:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5V20"/>',
+  split:'<path d="M12 3v18"/><rect x="3" y="6" width="6.5" height="12" rx="1.4"/><rect x="14.5" y="6" width="6.5" height="12" rx="1.4"/>',
+  cases:'<path d="M6.5 3h7l4 4v14h-11z"/><path d="M13.5 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
+  mycases:'<path d="M6.5 3h7l4 4v14h-11z"/><path d="M13.5 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
+  appts:'<rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  packages:'<path d="M3 8.2 12 3.5l9 4.7-9 4.7z"/><path d="M3 8.2v8.6l9 4.7 9-4.7V8.2"/><path d="M12 12.9v8.6"/>',
+  invoices:'<path d="M6.5 3h7l4 4v14h-11z"/><path d="M13.5 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/>',
+  report:'<path d="M3 21h18"/><path d="M6 21V11M11 21V4M16 21v-7M21 21v-4"/>',
+  team:'<circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 20c0-2 .8-3.6 2.2-4.5"/>',
+  earnings:'<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/>',
+  physio:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8v6M8 11h8M9 21l3-4 3 4"/>',
+  kids:'<circle cx="12" cy="6" r="2.6"/><path d="M12 9v5M8.5 11h7M9 21l3-3 3 3"/>'
+};
+
+/* ---------- الصفحات والأدوار ---------- */
+const PAGES = {
+  home:     { t:'الرئيسية',        tab:'الرئيسية', ic:'home' },
+  desk:     { t:'الرئيسية',        tab:'الرئيسية', ic:'desk' },
+  myday:    { t:'يومي',            tab:'يومي',     ic:'home' },
+  admin:    { t:'لوحة الإدارة',    tab:'الإدارة',  ic:'admin' },
+  split:    { t:'تفصيل الحالات',   tab:'الحالات',  ic:'split' },
+  cases:    { t:'الحالات',         tab:'الحالات',  ic:'cases' },
+  mycases:  { t:'حالاتي',          tab:'حالاتي',   ic:'mycases' },
+  new:      { t:'حالة جديدة',      tab:'جديدة',    ic:'plus' },
+  appts:    { t:'المواعيد',        tab:'المواعيد', ic:'appts' },
+  team:     { t:'المعالجين',       tab:'المعالجين',ic:'team' },
+  packages: { t:'الباقات',         tab:'الباقات',  ic:'packages' },
+  invoices: { t:'الفواتير',        tab:'الفواتير', ic:'invoices' },
+  report:   { t:'التقرير الشهري',  tab:'التقرير',  ic:'report' },
+  earnings: { t:'أرباحي',          tab:'أرباحي',   ic:'earnings' }
+};
+
+const ROLES = {
+  owner: {
+    t:'صاحب العيادة', who:'د. أشرف علاء', av:'أش',
+    d:'كل حاجة: الحالات والفلوس والمعالجين وأرقامهم والتقرير.',
+    nav:['home','cases','appts','team','invoices','packages','report'],
+    money:true, clinical:true, allCases:true
+  },
+  admin: {
+    t:'الإدارة', who:'إدارة المركز', av:'إد',
+    d:'متابعة الحالات والمدفوعات والفواتير، من غير المحتوى العلاجي.',
+    nav:['admin','cases','invoices','packages'],
+    money:true, clinical:false, allCases:true
+  },
+  secretary: {
+    t:'الاستقبال', who:'منى عبد الحكيم', av:'من',
+    d:'تسجيل الحالات الجديدة، مواعيد النهاردة، وتحصيل المدفوعات.',
+    nav:['desk','new','cases','appts','invoices'],
+    money:true, clinical:false, allCases:true
+  },
+  T1: { t:'معالج', who:'د. سارة عبد الرحمن', av:'س', th:'T1',
+        d:'حالاتك ومواعيدك وأرباحك وتقييمك.', nav:['myday','mycases','earnings'],
+        money:true, clinical:true, allCases:false },
+  T2: { t:'معالج', who:'د. محمد الشافعي', av:'م', th:'T2',
+        d:'حالاتك ومواعيدك وأرباحك وتقييمك.', nav:['myday','mycases','earnings'],
+        money:true, clinical:true, allCases:false },
+  T3: { t:'معالج', who:'د. نهى سليم', av:'ن', th:'T3',
+        d:'حالاتك ومواعيدك وأرباحك وتقييمك.', nav:['myday','mycases','earnings'],
+        money:true, clinical:true, allCases:false }
+};
+
+const R = () => ROLES[state.role] || ROLES.owner;
+const homeOf = r => (ROLES[r] ? ROLES[r].nav[0] : 'home');
+const isTH = () => !!R().th;
+
+const state = {
+  role:'owner', day:0, caseQ:'', caseDept:'all', invFilter:'all',
+  newDept:null, draft:null, split:'active'
+};
+let todayExtra = 0;
+
+const ST = {
+  done:{ t:'تمت', c:'green' }, arrived:{ t:'وصل', c:'accent' },
+  waiting:{ t:'في الانتظار', c:'amber' }, noshow:{ t:'لم يحضر', c:'red' },
+  upcoming:{ t:'لم تبدأ', c:'grey' }
+};
+
+/* ---------- عناصر مشتركة ---------- */
+function stat(label, value, unit, cls, href){
+  const inner = `<span class="label">${label}</span><span class="value">${value}</span><span class="unit">${unit}</span>`;
+  return href ? `<a class="stat ${cls||''}" href="${href}">${inner}</a>` : `<div class="stat ${cls||''}">${inner}</div>`;
+}
+function kpi(label, value, unit, cls, href){
+  const inner = `<div class="k">${label}</div><div class="v">${value} <span class="u">${unit||''}</span></div>`;
+  return href ? `<a class="kpi ${cls||''}" href="${href}">${inner}</a>` : `<div class="kpi ${cls||''}">${inner}</div>`;
+}
+function tabs(list, on){
+  return `<nav class="tabs">${list.map(([k,t]) => `<a href="${k}" class="${k.endsWith('/'+on) || (on===undefined && false) ? 'on':''}">${t}</a>`).join('')}</nav>`;
+}
+const tagOf = (t, cls) => `<span class="tag ${cls||''}">${t}</span>`;
+const newCaseBtn = () => `<a class="cta" href="#/new"><svg viewBox="0 0 24 24">${ICON.plus}</svg>حالة جديدة</a>`;
+
+/* ---------- الحالة العامة للصفحة ---------- */
+function caseStatus(c){
+  const s = caseSessions(c);
+  if (c.closed) return { t:'منتهية', c:'grey' };
+  if (s.done >= s.total && s.total) return { t:'خلصت الجلسات', c:'amber' };
+  return { t:'نشطة', c:'green' };
+}
+const paidOfCase = pid => sum(invoicesOf(pid), i => paidOf(i));
+const billedOfCase = pid => sum(invoicesOf(pid), i => totalOf(i));
+const myCases = () => CASES.filter(c => c.th === R().th && c.assigned);
+
+/* ---------- الشل: الأدوار والقائمة ---------- */
+function mountRoles(){
+  const html = Object.keys(ROLES).map(k => {
+    const r = ROLES[k];
+    const label = r.th ? `${r.who}` : `${r.t} — ${r.who}`;
+    return `<option value="${k}"${state.role===k?' selected':''}>${label}</option>`;
+  }).join('');
+  ['roleSel','roleSelM'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+  const note = document.getElementById('roleNote');
+  if (note) note.innerHTML = `<b>${R().t} · ${R().who}</b><br>${R().d}<br>نسخة تجريبية — مفيش تسجيل دخول.`;
+  const mh = document.getElementById('mhRole');
+  if (mh) mh.textContent = `${R().t} · ${R().who}`;
+}
+function setRole(k){
+  if (!ROLES[k]) return;
+  state.role = k;
+  try { localStorage.setItem('clinic-role', k); } catch(e){}
+  location.hash = '#/' + homeOf(k);
+  mountRoles(); renderNav(); render();
+}
+function renderNav(){
+  const nav = R().nav;
+  const side = nav.map(k => `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24">${ICON[PAGES[k].ic]}</svg><span>${PAGES[k].t}</span></a>`).join('');
+  document.getElementById('nav').innerHTML = side;
+  document.getElementById('tabbar').innerHTML = nav.map(k =>
+    `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24">${ICON[PAGES[k].ic]}</svg><span>${PAGES[k].tab}</span></a>`).join('');
+}
+function markActive(sec){
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.dataset.k === sec));
+}
+
+/* ---------- حسابات المعالجين ---------- */
+function attOf(t){
+  const booked = sessionsOf(t.id) + t.att.no;
+  const onTime = booked - t.att.late - t.att.no;
+  const score = booked ? (onTime + 0.6 * t.att.late) / booked * 10 : 0;
+  return { booked, onTime, late:t.att.late, no:t.att.no, score: Math.round(score*10)/10 };
+}
+const earnOf = t => netStaff(STAFF.find(s => s.th === t.id) || { base:0, per:0, bonus:0, ins:0, adv:0 });
+const casesOfTh = (thid, onlyOpen) => CASES.filter(c => c.assigned && c.th === thid && (!onlyOpen || !c.closed));
+function dotsHTML(thid, editable){
+  const t = TH[thid], n = Math.round(t.rating);
+  return `<div class="dots">${Array.from({length:10}).map((_,i) =>
+    `<button class="${i < n ? 'on':''}" ${editable ? `onclick="setRating('${thid}',${i+1})" title="${i+1} من 10"` : 'disabled style="cursor:default"'}></button>`).join('')}</div>`;
+}
+function setRating(thid, n){ TH[thid].rating = n; render(); toast('تقييم ' + TH[thid].name + ': ' + n + ' من 10'); }
+
+/* ---------- الرئيسية (صاحب العيادة) ---------- */
+function viewOwnerHome(){
+  const ths = THERAPISTS;
+  const next = APPOINTMENTS.filter(a => a.day === 0 && a.status === 'upcoming').slice(0, 3);
+  const lowPkgs = PACKAGES.filter(p => (p.sessions - p.used) > 0 && (p.sessions - p.used) <= 2);
+  const closed = CASES.filter(c => c.closed).length;
+  return `
+  <h1 class="h1">نظرة عامة</h1>
+  <p class="sub">${TODAY} · أرقام شهر ديسمبر ٢٠٢٦</p>
+
+  <div class="kpis">
+    ${kpi('حالات مسجلة', nf(CASES.length), 'حالة', 'accent', '#/cases')}
+    ${kpi('إيراد الشهر', num(paidTotal()), CUR(), 'good', '#/report')}
+    ${kpi('صافي الربح', num(netProfit()), CUR(), '', '#/report')}
+    ${kpi('متأخرات', num(dueTotal()), CUR(), 'bad', '#/invoices')}
+  </div>
+
+  <div class="facts">
+    <span>مواعيد النهاردة <b>${APPOINTMENTS.filter(a=>a.day===0).length}</b></span>
+    <span>حالات جديدة النهاردة <b>${casesToday()}</b></span>
+    <span>جلسات الشهر <b>${sessionsTotal()}</b></span>
+    <span>حالات منتهية <b>${closed}</b></span>
+    <span>هامش الربح <b>${margin()}٪</b></span>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">المعالجين — أرقام الشهر<span class="cnt">اضغط على الاسم تفتح ملفه</span></h2>
+    <div class="table">
+      <div class="row head tmoney"><span>المعالج</span><span>الحالات</span><span>جلسات الشهر</span><span>نصيبه</span></div>
+      ${ths.map(t => {
+        const a = attOf(t);
+        return `<a class="row tmoney" href="#/team/${t.id}">
+          <span class="who">${t.name}<span class="m-sub">${t.role} · التزام ${a.score} من 10</span></span>
+          <span class="num">${casesOfTh(t.id).length} حالة</span>
+          <span class="num">${sessionsOf(t.id)} جلسة</span>
+          <span class="money">${money(earnOf(t))}</span>
+        </a>`;
+      }).join('')}
+      <div class="row tmoney" style="background:#fbfcfd;font-weight:800">
+        <span>الإجمالي</span><span></span><span class="num">${sessionsTotal()} جلسة</span>
+        <span class="money">${money(sum(THERAPISTS, earnOf))}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <h2 class="h2">الجلسات القادمة النهاردة</h2>
+      <div class="rows">
+        ${next.map(a => { const p = byId(a.pid); return `<a href="#/cases/${p.id}">
+          <span><span class="nm">${p.name}</span><span class="sub">${a.time} · ${a.type} · ${thName(a.th)}</span></span>
+          <span class="end">${a.room}</span></a>`; }).join('')}
+      </div>
+    </div>
+    <div>
+      <h2 class="h2">محتاج متابعة</h2>
+      <div class="rows">
+        <a href="#/invoices"><span><span class="nm">${dueList().length} فاتورة عليها باقي</span><span class="sub">إجمالي المتأخرات</span></span><span class="end">${money(dueTotal())}</span></a>
+        <a href="#/packages"><span><span class="nm">${lowPkgs.length} باقة باقي فيها جلستين أو أقل</span><span class="sub">محتاجة تجديد</span></span><span class="end">→</span></a>
+        <a href="#/split"><span><span class="nm">${closed} حالة منتهية</span><span class="sub">ملفات مقفولة</span></span><span class="end">→</span></a>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- لوحة الإدارة ---------- */
+function viewAdminHome(){
+  const active = CASES.filter(c => !c.closed);
+  const closed = CASES.filter(c => c.closed);
+  const recent = CASES.slice().sort((a,b) => a.since < b.since ? 1 : -1).slice(0,5);
+  return `
+  <h1 class="h1">لوحة الإدارة</h1>
+  <p class="sub">${TODAY} · متابعة الملفات والمدفوعات</p>
+
+  <div class="kpis">
+    ${kpi('عدد الحالات', nf(CASES.length), 'حالة', 'accent', '#/split')}
+    ${kpi('محصّل الشهر', num(paidTotal()), CUR(), 'good', '#/invoices')}
+    ${kpi('متأخرات', num(dueTotal()), CUR(), 'bad', '#/invoices')}
+    ${kpi('باقات نشطة', PACKAGES.filter(p=>p.sessions-p.used>0).length, 'باقة', '', '#/packages')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">الحالات<span class="cnt">اضغط على العدد تشوف التفصيل</span></h2>
+    <a class="kpi" href="#/split" style="display:block;border-color:var(--accent)">
+      <div class="k">${CASES.length} حالة مسجلة — اضغط للتفصيل</div>
+      <div class="v" style="font-size:22px">${active.length} نشطة <span class="u">·</span> ${closed.length} منتهية</div>
+      <div class="bar-mini" style="margin-top:14px"><i style="width:${Math.round(active.length/CASES.length*100)}%"></i></div>
+    </a>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">أحدث الحالات</h2>
+    <div class="rows">
+      ${recent.map(c => {
+        const s = caseSessions(c), paid = paidOfCase(c.id), billed = billedOfCase(c.id);
+        const payTxt = !billed ? 'مفيش فواتير' : paid >= billed ? 'مسدد' : 'متبقي ' + money(billed - paid);
+        return `<a href="#/cases/${c.id}">
+          <span><span class="nm">${c.name}</span><span class="sub">${c.id} · ${deptOf(c.dept).t} · ${fmtDate(c.since)}</span></span>
+          <span class="end">${s.done} من ${s.total} جلسة · ${payTxt}</span>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- تفصيل الحالات: نشطة / منتهية ---------- */
+function viewSplit(){
+  const active = CASES.filter(c => !c.closed).sort((a,b) => a.since < b.since ? 1 : -1);
+  const closed = CASES.filter(c => c.closed).sort((a,b) => (a.closedDate||'') < (b.closedDate||'') ? 1 : -1);
+  const line = (c, extra) => {
+    const s = caseSessions(c), paid = paidOfCase(c.id);
+    return `<a href="#/cases/${c.id}">
+      <span><span class="nm">${c.name}</span><span class="sub">${c.id} · ${thName(c.th)}${extra ? ' · اتقفلت ' + fmtDate(extra) : ''}</span></span>
+      <span class="end">${s.done} من ${s.total} جلسة · ${paid ? 'دفع ' + money(paid) : 'مفيش فواتير'}</span>
+    </a>`;
+  };
+  return `
+  <a class="back" href="#/${homeOf(state.role)}">→ رجوع</a>
+  <h1 class="h1">تفصيل الحالات</h1>
+  <p class="sub">${CASES.length} حالة · ${active.length} نشطة · ${closed.length} منتهية</p>
+
+  <div class="kpis" style="margin-top:24px">
+    ${kpi('نشطة', active.length, 'حالة', 'accent')}
+    ${kpi('منتهية', closed.length, 'حالة')}
+    ${kpi('إجمالي المدفوع', num(sum(CASES, c => paidOfCase(c.id))), CUR(), 'good')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">حالات نشطة<span class="cnt">${active.length} حالة</span></h2>
+    <div class="rows">${active.map(c => line(c)).join('')}</div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">حالات منتهية<span class="cnt">${closed.length} حالة</span></h2>
+    <div class="rows">${closed.length ? closed.map(c => line(c, c.closedDate)).join('') : '<div class="empty">مفيش حالات منتهية</div>'}</div>
+  </div>`;
+}
+
+/* ---------- الرئيسية (الاستقبال) ---------- */
+function viewDesk(){
+  const today = APPOINTMENTS.filter(a => a.day === 0);
+  const lowPkgs = PACKAGES.filter(p => (p.sessions - p.used) > 0 && (p.sessions - p.used) <= 2);
+  return `
+  <h1 class="h1">النهاردة</h1>
+  <p class="sub">${TODAY} · ${today.length} موعد</p>
+
+  <div class="cta-row">${newCaseBtn()}</div>
+
+  <div class="kpis">
+    ${kpi('مواعيد النهاردة', today.length, 'موعد', 'accent', '#/appts')}
+    ${kpi('حالات جديدة النهاردة', casesToday(), 'حالة', '', '#/cases')}
+    ${kpi('متأخرات تحصيل', num(dueTotal()), CUR(), 'bad', '#/invoices')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">مواعيد النهاردة<span class="cnt">${today.filter(a=>a.status==='done').length} خلصوا</span></h2>
+    <div class="rows">
+      ${today.slice(0,8).map(a => {
+        const p = byId(a.pid), s = ST[a.status];
+        return `<a href="#/cases/${p.id}">
+          <span><span class="nm">${a.time} — ${p.name}</span><span class="sub">${a.type} · ${thName(a.th)} · ${a.room}</span></span>
+          <span class="end"><span class="pill ${s.c}">${s.t}</span></span>
+        </a>`;
+      }).join('')}
+      <a href="#/appts"><span><span class="nm">كل المواعيد</span></span><span class="end">→</span></a>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">باقات باقي فيها جلستين أو أقل<span class="cnt">مكالمات متابعة</span></h2>
+    <div class="rows">
+      ${lowPkgs.map(p => `<a href="#/cases/${p.pid}">
+        <span><span class="nm">${byId(p.pid).name}</span><span class="sub">${p.name}</span></span>
+        <span class="end">باقي ${p.sessions - p.used} جلسة</span></a>`).join('') || '<div class="empty">مفيش باقات قربت تخلص</div>'}
+    </div>
+  </div>`;
+}
+
+/* ---------- يوم المعالج ---------- */
+function viewMyDay(){
+  const t = TH[R().th];
+  const mine = myCases();
+  const appts = APPOINTMENTS.filter(a => a.day === 0 && a.th === t.id);
+  const a = attOf(t);
+  return `
+  <h1 class="h1">يومي</h1>
+  <p class="sub">${t.name} · ${TODAY}</p>
+
+  <div class="kpis">
+    ${kpi('مواعيدي النهاردة', appts.length, 'موعد', 'accent', '#/mycases')}
+    ${kpi('حالاتي', mine.length, 'حالة', '', '#/mycases')}
+    ${kpi('جلسات الشهر', sessionsOf(t.id), 'جلسة', '', '#/earnings')}
+    ${kpi('أرباحي', num(earnOf(t)), CUR(), 'good', '#/earnings')}
+  </div>
+
+  <div class="split">
+    <div>
+      <h2 class="h2">مواعيدي النهاردة</h2>
+      <div class="rows">
+        ${appts.map(x => {
+          const p = byId(x.pid), s = ST[x.status];
+          return `<a href="#/cases/${p.id}">
+            <span><span class="nm">${x.time} — ${p.name}</span><span class="sub">${x.type} · ${x.room}</span></span>
+            <span class="end"><span class="pill ${s.c}">${s.t}</span></span></a>`;
+        }).join('') || '<div class="empty">مفيش مواعيد النهاردة</div>'}
+      </div>
+    </div>
+    <div>
+      <h2 class="h2">تقييمي</h2>
+      <div class="side-panel">
+        <div class="score"><b>${a.score}</b><span>من 10 · التزام بالمواعيد</span></div>
+        <div class="bar-mini"><i style="width:${a.score*10}%"></i></div>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:12px">
+          حضر في الوقت ${a.onTime} · تأخر ${a.late} · لم يحضر ${a.no} — من ${a.booked} موعد الشهر.
+        </p>
+        <div style="margin-top:16px;font-size:14px;font-weight:800">تقييم الإدارة: ${Math.round(t.rating)} من 10</div>
+        ${dotsHTML(t.id, false)}
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">آخر حالاتي<span class="cnt">${mine.length} حالة</span></h2>
+    <div class="rows">
+      ${mine.slice().sort((a,b) => a.since < b.since ? 1 : -1).slice(0,5).map(c => {
+        const s = caseSessions(c);
+        return `<a href="#/cases/${c.id}">
+          <span><span class="nm">${c.name}</span><span class="sub">${c.dxShort}</span></span>
+          <span class="end">${s.done} من ${s.total} جلسة</span></a>`;
+      }).join('')}
+      <a href="#/mycases"><span><span class="nm">كل حالاتي</span></span><span class="end">→</span></a>
+    </div>
+  </div>`;
+}
+
+/* ---------- أرباح المعالج ---------- */
+function viewEarnings(){
+  const t = TH[R().th];
+  const mine = myCases();
+  const a = attOf(t);
+  const sal = STAFF.find(s => s.th === t.id);
+  const fromCases = sum(mine, c => shareOfCase(c));
+  const months = [
+    { m:'أكتوبر', v:t.hist[0] },
+    { m:'نوفمبر', v:t.hist[1] },
+    { m:'ديسمبر', v:earnOf(t) }
+  ];
+  const max = Math.max(...months.map(x => x.v));
+  return `
+  <h1 class="h1">أرباحي</h1>
+  <p class="sub">${t.name} · ديسمبر ٢٠٢٦</p>
+
+  <div class="kpis">
+    ${kpi('صافي الشهر', num(earnOf(t)), CUR(), 'good')}
+    ${kpi('من الحالات', num(fromCases), CUR())}
+    ${kpi('جلسات الشهر', sessionsOf(t.id), 'جلسة')}
+    ${kpi('الالتزام', a.score, 'من 10', 'accent')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">نصيبي من كل حالة<span class="cnt">${mine.length} حالة · ${t.per} ${CUR()} للجلسة</span></h2>
+    <div class="table">
+      <div class="row head tmoney"><span>الحالة</span><span>جلسات الباقة</span><span>جلسات إضافية</span><span>نصيبي</span></div>
+      ${mine.slice().sort((x,y) => shareOfCase(y) - shareOfCase(x)).map(c => {
+        const s = caseSessions(c), w = walkInOfCase(c.id);
+        return `<a class="row tmoney" href="#/cases/${c.id}">
+          <span class="who">${c.name}<span class="m-sub">${c.dxShort}</span></span>
+          <span class="num">${s.done} من ${s.total}</span>
+          <span class="num">${w}</span>
+          <span class="money">${money(shareOfCase(c))}</span>
+        </a>`;
+      }).join('')}
+      <div class="row tmoney" style="background:#fbfcfd;font-weight:800">
+        <span>الإجمالي</span><span class="num">${sum(mine, c => caseSessions(c).done)} جلسة</span>
+        <span class="num">${sum(mine, c => walkInOfCase(c.id))}</span>
+        <span class="money">${money(fromCases)}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <h2 class="h2">من الراتب للصافي</h2>
+      <div class="panel">
+        <div class="fin" style="padding:0;border:0">
+          <div class="line"><span>الراتب الأساسي</span><span class="v">${money(sal.base)}</span></div>
+          <div class="line"><span>نصيب الجلسات (${sessionsOf(t.id)} جلسة × ${num(t.per)})</span><span class="v">${money(sal.per * sessionsOf(t.id))}</span></div>
+          <div class="line"><span>حافز</span><span class="v">${money(sal.bonus)}</span></div>
+          <div class="line"><span>تأمينات</span><span class="v">− ${money(sal.ins)}</span></div>
+          ${sal.adv ? `<div class="line"><span>سلفة</span><span class="v">− ${money(sal.adv)}</span></div>` : ''}
+          <div class="line total"><span>الصافي</span><span class="v">${money(netStaff(sal))}</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 class="h2">أرباحي آخر ٣ شهور</h2>
+      <div class="panel">
+        ${months.map(x => `
+          <div class="phase">
+            <span class="pn">${x.m}</span>
+            <span class="bar"><i style="width:${Math.round(x.v/max*100)}%"></i></span>
+            <span class="pv">${num(x.v)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">الالتزام بالمواعيد</h2>
+    <div class="panel">
+      <div class="score"><b>${a.score}</b><span>من 10</span></div>
+      <div class="bar-mini"><i style="width:${a.score*10}%"></i></div>
+      <div class="facts" style="margin-top:16px">
+        <span>مواعيد الشهر <b>${a.booked}</b></span>
+        <span>حضر في الوقت <b>${a.onTime}</b></span>
+        <span>تأخر <b>${a.late}</b></span>
+        <span>لم يحضر <b>${a.no}</b></span>
+        <span>تقييم الإدارة <b>${Math.round(t.rating)} من 10</b></span>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- المعالجين (صاحب العيادة) ---------- */
+function viewTeam(){
+  return `
+  <h1 class="h1">المعالجين</h1>
+  <p class="sub">${THERAPISTS.length} معالجين · أرقام ديسمبر · اضغط على الاسم تفتح ملفه</p>
+
+  <div class="kpis" style="margin-top:24px">
+    ${kpi('حالات المعالجين', sum(THERAPISTS, t => casesOfTh(t.id).length), 'حالة')}
+    ${kpi('جلساتهم الشهر', sessionsTotal(), 'جلسة', 'accent')}
+    ${kpi('إجمالي أنصبتهم', num(sum(THERAPISTS, earnOf)), CUR(), 'good')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">أرقام الشهر</h2>
+    <div class="table">
+      <div class="row head t-team2"><span>المعالج</span><span>الحالات</span><span>جلسات</span><span>نصيبه</span><span>الالتزام</span></div>
+      ${THERAPISTS.map(t => {
+        const a = attOf(t);
+        return `<a class="row t-team2" href="#/team/${t.id}">
+          <span class="who">${t.name}<span class="m-sub">${t.role}</span></span>
+          <span class="num">${casesOfTh(t.id, true).length} نشطة · ${casesOfTh(t.id).length - casesOfTh(t.id, true).length} منتهية</span>
+          <span class="num">${sessionsOf(t.id)}</span>
+          <span class="money">${money(earnOf(t))}</span>
+          <span class="num">${a.score} / 10</span>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- ملف معالج (لصاحب العيادة) ---------- */
+function viewTeamMember(thid){
+  const t = TH[thid];
+  if (!t) return viewTeam();
+  const mine = casesOfTh(thid);
+  const a = attOf(t);
+  const self = R().th === thid;
+  return `
+  <a class="back" href="#/team">→ كل المعالجين</a>
+  <h1 class="h1">${t.name}</h1>
+  <p class="sub">${t.role} · ${t.room} · ${t.per} ${CUR()} للجلسة</p>
+
+  <div class="kpis" style="margin-top:24px">
+    ${kpi('حالاته', mine.length, 'حالة')}
+    ${kpi('جلسات الشهر', sessionsOf(t.id), 'جلسة')}
+    ${kpi('نصيبه', num(earnOf(t)), CUR(), 'good')}
+    ${kpi('الالتزام', a.score, 'من 10', 'accent')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">تقييم الالتزام<span class="cnt">من ${a.booked} موعد الشهر</span></h2>
+    <div class="panel">
+      <div class="score"><b>${a.score}</b><span>من 10 · محسوب من الحضور</span></div>
+      <div class="bar-mini"><i style="width:${a.score*10}%"></i></div>
+      <div class="facts" style="margin-top:14px">
+        <span>حضر في الوقت <b>${a.onTime}</b></span>
+        <span>تأخر <b>${a.late}</b></span>
+        <span>لم يحضر <b>${a.no}</b></span>
+      </div>
+      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
+        <div style="font-size:14px;font-weight:800;margin-bottom:4px">تقييمك كدكتور: ${Math.round(t.rating)} من 10</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:2px">اضغط على الشرطة اللي تحبها</p>
+        ${dotsHTML(thid, true)}
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">حالاته<span class="cnt">${mine.length} حالة</span></h2>
+    <div class="rows">
+      ${mine.slice().sort((x,y) => shareOfCase(y) - shareOfCase(x)).map(c => {
+        const s = caseSessions(c);
+        return `<a href="#/cases/${c.id}">
+          <span><span class="nm">${c.name}</span><span class="sub">${c.dxShort} · ${caseStatus(c).t}</span></span>
+          <span class="end">${s.done} من ${s.total} جلسة · نصيبه ${money(shareOfCase(c))}</span></a>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">أرباحه آخر ٣ شهور</h2>
+    <div class="panel">
+      ${[{m:'أكتوبر',v:t.hist[0]},{m:'نوفمبر',v:t.hist[1]},{m:'ديسمبر',v:earnOf(t)}].map(x => `
+        <div class="phase"><span class="pn">${x.m}</span>
+          <span class="bar"><i style="width:${Math.round(x.v/Math.max(t.hist[0],t.hist[1],earnOf(t))*100)}%"></i></span>
+          <span class="pv">${num(x.v)}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- قائمة الحالات ---------- */
+function caseListOf(){
+  let list = isTH() ? myCases() : CASES.slice();
+  list.sort((a,b) => a.since < b.since ? 1 : a.since > b.since ? -1 : 0);
+  if (state.caseDept !== 'all') list = list.filter(c => c.dept === state.caseDept);
+  const q = state.caseQ.trim();
+  if (q) list = list.filter(c => c.name.includes(q) || c.phone.includes(q) || c.dxShort.includes(q) || c.id.includes(q));
+  return list;
+}
+function caseRowsHTML(){
+  const list = caseListOf();
+  if (!list.length) return `<div class="empty">مفيش حالات مطابقة</div>`;
+  if (isTH()) return list.map(c => {
+    const s = caseSessions(c);
+    return `<a class="row t-case4" href="#/cases/${c.id}">
+      <span class="who">${c.name}<span class="m-sub">${c.dxShort}</span></span>
+      <span class="num">${s.done} من ${s.total}</span>
+      <span class="num">${caseStatus(c).t}</span>
+      <span class="num">${c.notes && c.notes.length ? fmtDate(c.notes[0].d) : '—'}</span>
+    </a>`;
+  }).join('');
+  return list.map(c => {
+    const s = caseSessions(c), st = caseStatus(c);
+    const billed = billedOfCase(c.id), paid = paidOfCase(c.id);
+    return `<a class="row t-case4" href="#/cases/${c.id}">
+      <span class="who">${c.name}<span class="m-sub">${c.id} · ${deptOf(c.dept).t} · ${thName(c.th)}</span></span>
+      <span class="num">${s.done} من ${s.total}</span>
+      <span class="money">${billed ? money(paid) : '—'}</span>
+      <span><span class="pill ${st.c}">${st.t}</span></span>
+    </a>`;
+  }).join('');
+}
+function viewCases(){
+  const list = caseListOf();
+  const all = isTH() ? myCases() : CASES;
+  const canNew = !isTH();
+  return `
+  <h1 class="h1">${isTH() ? 'حالاتي' : 'الحالات'}</h1>
+  <p class="sub">${all.length} حالة${isTH() ? ' عندك' : ' مسجلة'} · ${all.filter(c => !c.closed).length} نشطة</p>
+
+  ${canNew ? `<div class="cta-row">${newCaseBtn()}</div>` : ''}
+
+  <div class="tools">
+    <div class="search"><input type="search" placeholder="ابحث بالاسم أو الموبايل أو رقم الحالة" value="${state.caseQ}" oninput="onCaseSearch(this.value)"></div>
+    <div class="chips">
+      <button class="chip ${state.caseDept==='all'?'on':''}" onclick="setCaseDept('all')">الكل</button>
+      ${DEPTS.map(d => `<button class="chip ${state.caseDept===d.k?'on':''}" onclick="setCaseDept('${d.k}')">${d.t.replace('قسم ','')}</button>`).join('')}
+    </div>
+  </div>
+
+  <div class="block" style="margin-top:22px">
+    <div class="table">
+      <div class="row head t-case4"><span>الاسم</span><span>${isTH() ? 'الجلسات' : 'الجلسات'}</span><span>${isTH() ? 'الحالة' : 'المدفوع'}</span><span>${isTH() ? 'آخر جلسة' : 'الحالة'}</span></div>
+      <div id="caseRows">${caseRowsHTML()}</div>
+    </div>
+  </div>`;
+}
+function onCaseSearch(v){ state.caseQ = v; document.getElementById('caseRows').innerHTML = caseRowsHTML(); }
+function setCaseDept(k){ state.caseDept = k; render(); }
+
+/* ---------- ملف الحالة ---------- */
+const CASE_TABS = {
+  owner:     [['data','بيانات'],['sessions','الجلسات'],['plan','الخطة'],['notes','الملاحظات'],['account','الحساب'],['files','الملفات'],['card','الكارت']],
+  admin:     [['data','بيانات'],['sessions','الجلسات'],['account','الحساب']],
+  secretary: [['data','بيانات'],['sessions','الجلسات'],['account','الحساب'],['card','الكارت']],
+  th:        [['sessions','الجلسات'],['plan','الخطة'],['notes','الملاحظات'],['files','الملفات']]
+};
+function viewCase(id, tab){
+  const c = byId(id);
+  if (!c) return viewCases();
+  if (isTH() && c.th !== R().th) return viewMyDenied();
+  const roleKey = isTH() ? 'th' : state.role;
+  const tabsList = CASE_TABS[roleKey] || CASE_TABS.owner;
+  const cur = tabsList.some(t => t[0] === tab) ? tab : tabsList[0][0];
+  const s = caseSessions(c), st = caseStatus(c);
+  const billed = billedOfCase(c.id), paid = paidOfCase(c.id);
+  const backTo = isTH() ? 'mycases' : 'cases';
+  return `
+  <a class="back" href="#/${backTo}">→ ${isTH() ? 'كل حالاتي' : 'كل الحالات'}</a>
+  <h1 class="h1">${c.name}</h1>
+  <p class="sub">${c.id} · ${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · <span class="ltr">${c.phone}</span>
+     <span class="pill ${st.c}" style="margin-inline-start:8px">${st.t}</span></p>
+
+  <div class="facts">
+    <span>الجلسات <b>${s.done} من ${s.total}</b></span>
+    <span>المعالج <b>${thName(c.th)}</b></span>
+    ${isTH() ? `<span>نصيبي من الحالة <b>${money(shareOfCase(c))}</b></span>`
+             : `<span>المدفوع <b>${money(paid)}</b></span><span>المتبقي <b>${money(Math.max(0, billed - paid))}</b></span>`}
+    ${c.closed ? `<span>اتقفلت <b>${fmtDate(c.closedDate)}</b></span>` : ''}
+  </div>
+
+  <nav class="tabs">${tabsList.map(([k,t]) => `<a href="#/cases/${c.id}/${k}" class="${k===cur?'on':''}">${t}</a>`).join('')}</nav>
+
+  ${cur === 'data' ? caseData(c) : ''}
+  ${cur === 'sessions' ? caseSessionsTab(c) : ''}
+  ${cur === 'plan' ? casePlan(c) : ''}
+  ${cur === 'notes' ? caseNotes(c) : ''}
+  ${cur === 'account' ? caseAccount(c) : ''}
+  ${cur === 'files' ? filesBlock(c) : ''}
+  ${cur === 'card' ? caseCard(c) : ''}`;
+}
+function viewMyDenied(){
+  return `<div class="empty">الحالة دي مش من حالاتك.<br><a class="back" href="#/mycases" style="margin-top:14px">→ كل حالاتي</a></div>`;
+}
+
+function caseData(c){
+  return `
+  <div class="form">
+    <div class="fgrid">
+      <div class="field"><label>الاسم</label><input value="${c.name}" onchange="caseEdit('${c.id}','name',this.value)"></div>
+      <div class="field"><label>السن</label><input type="number" value="${c.age}" onchange="caseEdit('${c.id}','age',this.value)"></div>
+      <div class="field"><label>رقم الواتساب</label><input type="tel" value="${c.phone}" onchange="caseEdit('${c.id}','phone',this.value)"></div>
+      <div class="field"><label>عدد الجلسات</label><input type="number" min="1" max="60" value="${caseSessions(c).total}" onchange="caseEdit('${c.id}','sessions',this.value)"></div>
+      <div class="field"><label>الطبيب المحوّل</label>
+        <select onchange="caseEdit('${c.id}','doctor',this.value)">${DOCTORS.map(x => `<option ${c.doctor===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>المعالج المسؤول</label>
+        <select onchange="caseEdit('${c.id}','th',this.value)">${THERAPISTS.map(t => `<option value="${t.id}" ${c.th===t.id?'selected':''}>${t.name}</option>`).join('')}</select></div>
+      <div class="field"><label>طريقة الدفع</label>
+        <div class="seg">${PAY_METHODS.map(p => `<button class="${c.pay===p?'on':''}" onclick="casePay('${c.id}',this,'${p}')">${p}</button>`).join('')}</div></div>
+      <div class="field"><label>تاريخ الحالة</label><input type="date" value="${c.since}" onchange="caseEdit('${c.id}','since',this.value)"></div>
+      <div class="field full"><label>الشكوى / التشخيص</label><textarea onchange="caseEdit('${c.id}','complaint',this.value)">${c.complaint || ''}</textarea></div>
+      ${c.prev ? `<div class="field full"><label>جلسات سابقة</label><textarea onchange="caseEdit('${c.id}','prevNote',this.value)">${c.prevNote || ''}</textarea></div>` : ''}
+    </div>
+    <div class="form-actions">
+      <button class="btn ghost" onclick="printFilledForm('${c.id}')">طباعة الاستمارة</button>
+      <button class="btn ghost" onclick="printCard('${c.id}')">طباعة كارت المريض</button>
+      ${state.role === 'owner' ? `<button class="btn ghost" onclick="toggleClosed('${c.id}')">${c.closed ? 'إعادة فتح الملف' : 'إغلاق الملف'}</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function caseSessionsTab(c){
+  const s = caseSessions(c);
+  return `
+  ${!c.assigned ? `<div class="banner wait">
+      <div><b>الحالة لسه مع الاستقبال</b><span>هتتحول لـ ${thName(c.th)} بعد التسليم</span></div>
+      <button class="btn" onclick="handover('${c.id}')">حولها للمعالج</button>
+    </div>` : `<div class="banner ok">
+      <div><b>الحالة مع ${thName(c.th)}</b><span>${TH[c.th].role} · ${TH[c.th].room}</span></div>
+      ${isTH() ? '' : `<a class="btn ghost" href="#/cases/${c.id}/plan">صفحة العلاج</a>`}
+    </div>`}
+  <div class="block">${sessionPanel(c)}</div>
+  ${c.closed ? `<p class="sub">الملف مقفول من ${fmtDate(c.closedDate)}.</p>` : ''}`;
+}
+
+function casePlan(c){
+  return `
+  <div class="block" style="margin-top:0">
+    ${c.plan ? `<div class="panel">
+      ${c.plan.map((ph,i) => `
+        <div class="phase">
+          <span class="pn">${PHASES[i]}</span>
+          <span class="bar"><i style="width:${Math.round(ph[0]/ph[1]*100)}%"></i></span>
+          <span class="pv">${ph[0]} من ${ph[1]}</span>
+        </div>`).join('')}
+    </div>` : `<div class="panel">
+      <p style="color:var(--muted);margin-bottom:16px">الحالة دي لسه ملهاش خطة علاج.</p>
+      <button class="btn" onclick="createPlan('${c.id}')">إنشاء خطة علاج</button>
+    </div>`}
+  </div>
+  <div class="block">
+    <div class="panel">
+      <h2 class="h2" style="margin-bottom:8px">التشخيص</h2>
+      <p style="font-size:18px;font-weight:800">${c.dx}</p>
+      <p style="font-size:15px;color:var(--muted);margin-top:8px">${c.complaint || ''}</p>
+    </div>
+  </div>`;
+}
+
+function caseNotes(c){
+  const notes = c.notes || [];
+  return `
+  <div class="block" style="margin-top:0">
+    ${notes.length ? notes.map((n,i) => `
+      <div class="panel" style="${i ? 'margin-top:14px' : ''}">
+        <div style="font-size:14px;color:var(--muted);font-weight:800;margin-bottom:10px">${fmtDate(n.d)} · ${thName(n.th)}</div>
+        <div class="soap">
+          ${n.s ? `<div class="ln"><span class="k">شكوى</span><span class="v">${n.s}</span></div>` : ''}
+          ${n.o ? `<div class="ln"><span class="k">فحص</span><span class="v">${n.o}</span></div>` : ''}
+          ${n.a ? `<div class="ln"><span class="k">تقييم</span><span class="v">${n.a}</span></div>` : ''}
+          ${n.p ? `<div class="ln"><span class="k">خطة</span><span class="v">${n.p}</span></div>` : ''}
+        </div>
+      </div>`).join('') : '<div class="empty">لسه مفيش ملاحظات على الحالة دي</div>'}
+  </div>
+  <div class="form" style="margin-top:20px">
+    <div class="field"><label>ملاحظة على الجلسة</label>
+      <textarea id="noteText" placeholder="اكتب ملاحظتك على الجلسة"></textarea></div>
+    <div class="form-actions" style="margin-top:16px;padding-top:0;border-top:0">
+      <button class="btn" onclick="addNote('${c.id}')">حفظ الملاحظة</button>
+    </div>
+  </div>`;
+}
+
+function caseAccount(c){
+  const invs = invoicesOf(c.id);
+  const billed = sum(invs, totalOf), paid = sum(invs, i => paidOf(i)), due = billed - paid;
+  return `
+  <div class="block" style="margin-top:0">
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      ${kpi('إجمالي الفواتير', num(billed), CUR())}
+      ${kpi('المدفوع', num(paid), CUR(), 'good')}
+      ${kpi('المتبقي', num(Math.max(0,due)), CUR(), due > 0 ? 'bad' : '')}
+    </div>
+  </div>
+  <div class="block">
+    <h2 class="h2">فواتير الحالة<span class="cnt">${invs.length} فاتورة</span></h2>
+    <div class="table">
+      <div class="row head t-inv"><span>الفاتورة</span><span>التاريخ</span><span>الإجمالي</span><span>الحالة</span></div>
+      ${invs.length ? invs.slice().reverse().map(inv => {
+        const t = totalOf(inv), p = paidOf(inv), full = p >= t;
+        return `<a class="row t-inv" href="#/invoices/${inv.no}">
+          <span class="num">${inv.no}</span>
+          <span class="num">${fmtDate(inv.date)}</span>
+          <span class="money">${money(t)}</span>
+          <span><span class="pill ${full?'green':'amber'}">${full ? 'مدفوعة' : 'متبقي ' + money(t - p)}</span></span>
+        </a>`;
+      }).join('') : '<div class="empty">مفيش فواتير للحالة دي لسه</div>'}
+    </div>
+    ${due > 0 ? `<div class="form-actions" style="border-top:0"><button class="btn" onclick="payOldest('${c.id}')">تسجيل دفعة</button></div>` : ''}
+  </div>`;
+}
+
+function caseCard(c){
+  return `
+  <div class="block" style="margin-top:0">
+    <div class="cardbox">${cardHTML(c)}</div>
+    <div class="form-actions" style="border-top:0">
+      <button class="btn" onclick="printCard('${c.id}')">طباعة الكارت</button>
+      <button class="btn ghost" onclick="printFilledForm('${c.id}')">طباعة الاستمارة</button>
+      <button class="btn ghost" onclick="printBlankForm('${c.dept}')">استمارة فاضية</button>
+    </div>
+  </div>`;
+}
+
+function payOldest(id){
+  const inv = invoicesOf(id).filter(i => paidOf(i) < totalOf(i)).sort((a,b) => a.date < b.date ? -1 : 1)[0];
+  if (!inv) { toast('مفيش فواتير عليها باقي'); return; }
+  openPay(inv.no);
+}
+function handover(id){
+  const c = byId(id);
+  c.assigned = true;
+  render();
+  toast('الحالة اتحولت لـ ' + thName(c.th) + ' — بقت في صفحته');
+}
+function toggleClosed(id){
+  const c = byId(id);
+  c.closed = !c.closed;
+  c.closedDate = c.closed ? CONFIG.demoDate : null;
+  render();
+  toast(c.closed ? 'اتقفل الملف' : 'اتفتح الملف تاني');
+}
+
+/* ---------- حالة جديدة ---------- */
+function blankDraft(){
+  return { name:"", age:"", sex:"ذكر", phone:"", pay:"كاش", sessions:10,
+           doctor:DOCTORS[0], th:"T1", prev:false, prevNote:"", complaint:"", date:CONFIG.demoDate };
+}
+const DEMO_NAMES = ["سلمى عبد الرحمن يوسف","كريم مصطفى الشرقاوي","هدى إبراهيم عطية","أحمد سامي الديب","نور محمود عبد الحميد"];
+function viewNewCase(deptK){
+  if (deptK) { state.newDept = deptK; }
+  const d = state.draft || (state.draft = blankDraft());
+  const chosen = state.newDept;
+  return `
+  <a class="back" href="#/cases">→ كل الحالات</a>
+  <h1 class="h1">حالة جديدة</h1>
+  <p class="sub">${chosen ? deptOf(chosen).t : 'اختار القسم الأول'}</p>
+
+  <div class="depts">
+    ${DEPTS.map(x => `
+      <button class="dept ${chosen===x.k?'on':''}" onclick="pickDept('${x.k}')">
+        <span class="ic"><svg viewBox="0 0 24 24">${ICON[x.k==='kids'?'kids':'physio']}</svg></span>
+        <div class="t">${x.t}</div>
+        <div class="s">${x.s}</div>
+      </button>`).join('')}
+  </div>
+
+  ${chosen ? `
+  <div class="cta-row">
+    <button class="btn ghost" onclick="printBlankForm('${chosen}')">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8">${ICON.print}</svg>
+      طباعة الفورم فاضي
+    </button>
+    <button class="btn ghost" onclick="demoFill()">تعبئة بيانات تجريبية</button>
+  </div>
+
+  <div class="block">
+    <div class="form">
+      <div class="fgrid">
+        <div class="field"><label>اسم الحالة</label>
+          <input value="${d.name}" placeholder="الاسم بالكامل" oninput="draftSet('name', this.value)"></div>
+        <div class="field"><label>السن</label>
+          <input type="number" inputmode="numeric" min="1" max="110" value="${d.age}" placeholder="مثال: 34" oninput="draftSet('age', this.value)"></div>
+
+        <div class="field"><label>النوع</label>
+          <div class="seg">
+            <button class="${d.sex==='ذكر'?'on':''}" onclick="segPick(this,'sex','ذكر')">ذكر</button>
+            <button class="${d.sex==='أنثى'?'on':''}" onclick="segPick(this,'sex','أنثى')">أنثى</button>
+          </div></div>
+        <div class="field"><label>رقم الواتساب</label>
+          <input type="tel" value="${d.phone}" placeholder="01xxxxxxxxx" oninput="draftSet('phone', this.value)"></div>
+
+        <div class="field"><label>طريقة الدفع</label>
+          <div class="seg">
+            ${PAY_METHODS.map(p => `<button class="${d.pay===p?'on':''}" onclick="segPick(this,'pay','${p}')">${p}</button>`).join('')}
+          </div></div>
+        <div class="field"><label>عدد الجلسات</label>
+          <input type="number" inputmode="numeric" min="1" max="60" value="${d.sessions}" oninput="draftSet('sessions', this.value)">
+          <div class="hint">عدد الجلسات المتفق عليها في الباقة</div></div>
+
+        <div class="field"><label>الطبيب المحوّل</label>
+          <select onchange="draftSet('doctor', this.value)">
+            ${DOCTORS.map(x => `<option ${d.doctor===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+        <div class="field"><label>الأخصائي المسؤول</label>
+          <select onchange="draftSet('th', this.value)">
+            ${THERAPISTS.map(t => `<option value="${t.id}" ${d.th===t.id?'selected':''}>${t.name} — ${t.role}</option>`).join('')}
+          </select></div>
+
+        <div class="field full"><label>هل عملت جلسات علاج طبيعي قبل كده؟</label>
+          <div class="seg">
+            <button class="${d.prev?'on':''}" onclick="segPick(this,'prev',true); togglePrev(true)">نعم</button>
+            <button class="${!d.prev?'on':''}" onclick="segPick(this,'prev',false); togglePrev(false)">لا</button>
+          </div></div>
+
+        <div class="field full" id="prevWrap" style="${d.prev?'':'display:none'}"><label>تفاصيل الجلسات السابقة</label>
+          <textarea placeholder="فين، إمتى، وكم جلسة" oninput="draftSet('prevNote', this.value)">${d.prevNote}</textarea></div>
+
+        <div class="field full"><label>الشكوى / التشخيص</label>
+          <textarea placeholder="اللي بتشتكي منه بالتفصيل" oninput="draftSet('complaint', this.value)">${d.complaint}</textarea></div>
+
+        <div class="field"><label>تاريخ الحالة</label>
+          <input type="date" value="${d.date}" onchange="draftSet('date', this.value)"></div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" onclick="saveCase()">حفظ الحالة</button>
+        <button class="btn ghost" onclick="printFilledForm()">طباعة الفورم بالمعلومات</button>
+      </div>
+    </div>
+  </div>` : ''}`;
+}
+function pickDept(k){ state.newDept = k; if(!state.draft) state.draft = blankDraft(); render(); }
+function draftSet(k, v){ if(!state.draft) state.draft = blankDraft(); state.draft[k] = v; }
+function segPick(btn, k, v){
+  state.draft[k] = v;
+  [...btn.parentNode.children].forEach(b => b.classList.toggle('on', b === btn));
+}
+function togglePrev(show){ document.getElementById('prevWrap').style.display = show ? '' : 'none'; }
+function demoFill(){
+  const d = state.draft;
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  d.name = pick(DEMO_NAMES);
+  d.age = String(24 + Math.floor(Math.random()*40));
+  d.phone = '010 ' + String(1000 + Math.floor(Math.random()*8999)) + ' ' + String(1000 + Math.floor(Math.random()*8999));
+  d.sessions = 10;
+  d.pay = Math.random() > .5 ? 'كاش' : 'تحويل';
+  d.doctor = pick(DOCTORS.slice(0,6));
+  d.th = pick(['T1','T2','T3']);
+  d.prev = Math.random() > .5;
+  d.prevNote = d.prev ? 'جلسات كهرباء وتمارين في عيادة تانية الشهر اللي فات.' : '';
+  d.complaint = 'ألم في أسفل الظهر بيمتد للرجل، بيزيد مع الجلوس الطويل.';
+  d.date = CONFIG.demoDate;
+  render();
+  toast('اتعبت البيانات — عدّلها أو احفظها على طول');
+}
+function nextCaseId(){
+  const max = Math.max(...CASES.map(c => Number(String(c.id).replace('P-','')) || 0));
+  return 'P-' + (max + 1);
+}
+function saveCase(){
+  const d = state.draft;
+  if (!d || !d.name.trim() || !d.phone.trim()){ toast('اكتب اسم الحالة ورقم الواتساب الأول'); return; }
+  const id = nextCaseId();
+  const c = {
+    id, dept: state.newDept || 'physio',
+    name: d.name.trim(), age: Number(d.age) || 0, sex: d.sex, phone: d.phone.trim(),
+    city: 'فوة', dx: d.complaint || 'لم يتحدد بعد', dxShort: d.complaint || 'لم يتحدد بعد',
+    pain: 0, since: d.date || CONFIG.demoDate, th: d.th,
+    doctor: d.doctor, pay: d.pay, complaint: d.complaint,
+    plan: null, notes: [], assigned: false, sessions0: Number(d.sessions) || 10, done0: 0,
+    prev: d.prev, prevNote: d.prevNote
+  };
+  CASES.unshift(c);
+  state.draft = null; state.newDept = null;
+  toast('تم حفظ الحالة ' + id + ' — موجودة في الحالات');
+  location.hash = '#/cases/' + id;
+  render();
+}
+
+
+/* ---------- عدّاد الجلسات ---------- */
+function sessionPanel(c){
+  const s = caseSessions(c);
+  const left = s.total - s.done;
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  return `
+    <div class="panel">
+      <div class="sess-head">
+        <div class="sess-num"><b>${s.done}</b><span>من ${s.total} جلسة · باقي ${left}</span></div>
+        <div class="pill ${left>0?'green':'grey'}">${left>0?'شغالة':'خلصت الجلسات'}</div>
+      </div>
+      <div class="bar" style="height:10px;margin-top:16px"><i style="width:${pct}%"></i></div>
+      <div class="sess-grid">
+        ${Array.from({length:s.total}).map((_,i) => `<button class="sess ${i < s.done ? 'on':''}" onclick="markCase('${c.id}', ${i+1})">${i+1}</button>`).join('')}
+      </div>
+      <p class="hint" style="font-size:14px;color:var(--muted);margin-top:12px">اضغط على رقم الجلسة عشان تسجلها. الضغط على نفس الرقم تاني بيلغيها.</p>
+    </div>`;
+}
+
+
+/* ---------- الملفات ---------- */
+function filesBlock(c){
+  const files = c.files || [];
+  return `
+  <div class="block">
+    <h2 class="h2">الملفات والتقارير<span class="cnt">${files.length} ملف</span></h2>
+    ${files.length ? `<div class="files">
+      ${files.map(f => f.kind === 'image' && f.src
+        ? `<figure class="file"><img src="${f.src}" alt="${f.name}" onclick="openImage('${f.id}','${c.id}')"><figcaption>${f.name}<span>${fmtDate(f.date)}</span></figcaption></figure>`
+        : `<div class="file doc"><span class="ext">PDF</span><div class="fi"><div class="n">${f.name}</div><div class="s">${Math.round((f.size||0)/1024)} ك.ب · ${fmtDate(f.date)}</div></div></div>`).join('')}
+    </div>` : `<div class="panel"><p style="color:var(--muted)">لسه مفيش ملفات للحالة دي.</p></div>`}
+    <label class="upload">
+      <input type="file" accept="image/*,.pdf" multiple onchange="addFiles('${c.id}', this.files)">
+      + إضافة تقرير أو صورة
+    </label>
+  </div>`;
+}
+function addFiles(caseId, list){
+  const c = byId(caseId);
+  if (!c || !list || !list.length) return;
+  c.files = c.files || [];
+  Array.from(list).forEach(file => {
+    const kind = (file.type || '').startsWith('image/') ? 'image' : 'pdf';
+    const rec = { id:'F' + Date.now() + '-' + Math.floor(Math.random()*999), name:file.name, kind,
+                  size:file.size, date:CONFIG.demoDate, src:null };
+    c.files.unshift(rec);
+    if (kind === 'image'){
+      const r = new FileReader();
+      r.onload = e => { rec.src = e.target.result; render(); };
+      r.readAsDataURL(file);
+    }
+  });
+  render();
+  toast('اتضاف ' + list.length + ' ملف للحالة');
+}
+function openImage(fileId, caseId){
+  const f = ((byId(caseId) || {}).files || []).find(x => x.id === fileId);
+  if (!f || !f.src) return;
+  document.getElementById('modal').innerHTML =
+    `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="lightbox"><img src="${f.src}" alt="${f.name}"><div class="cap">${f.name}</div></div></div>`;
+}
+
+
+/* ---------- أفعال الحالة ---------- */
+function createPlan(id){
+  const c = byId(id);
+  const total = caseSessions(c).total;
+  c.plan = [[0,total],[0,4],[0,4],[0,3],[0,3]];
+  syncPlan(c, caseSessions(c).done);
+  render();
+  toast('اتعملت خطة علاج للحالة');
+}
+function addNote(id){
+  const c = byId(id);
+  const el = document.getElementById('noteText');
+  const v = (el && el.value || '').trim();
+  if (!v){ toast('اكتب الملاحظة الأول'); return; }
+  c.notes = c.notes || [];
+  c.notes.unshift({ d: CONFIG.demoDate, th: c.th, s: v, o:'', a:'', p:'' });
+  render();
+  toast('اتحفظت الملاحظة على الجلسة');
+}
+function markCase(id, n){
+  const c = byId(id);
+  const cur = caseSessions(c).done;
+  markSession(c, cur === n ? n - 1 : n);
+  render();
+  const s = caseSessions(c);
+  toast(`الجلسات: ${s.done} من ${s.total} — باقي ${s.total - s.done}`);
+}
+function caseEdit(id, field, v){
+  const c = byId(id);
+  if (field === 'sessions'){ setCaseTotal(c, v); render(); toast('عدد الجلسات: ' + caseSessions(c).total); return; }
+  if (field === 'age') v = Number(v) || 0;
+  c[field] = v;
+  if (field === 'name') render();
+  toast('اتحفظ');
+}
+function casePay(id, btn, p){
+  const c = byId(id); c.pay = p;
+  [...btn.parentNode.children].forEach(b => b.classList.toggle('on', b === btn));
+  toast('طريقة الدفع: ' + p);
+}
+
+
+function viewPackages(){
+  const active = PACKAGES.filter(p => (p.sessions - p.used) > 0);
+  const leftTotal = sum(PACKAGES, p => p.sessions - p.used);
+  const todayPaid = sum(INVOICES.filter(i => i.d === CONFIG.demoDate), i => paidOf(i)) + todayExtra;
+  const byMethod = {};
+  INVOICES.forEach(i => { const pd = paidOf(i); if (pd > 0) byMethod[i.m] = (byMethod[i.m] || 0) + pd; });
+  const methods = Object.entries(byMethod).sort((a,b) => b[1] - a[1]);
+  const maxM = Math.max(...methods.map(m => m[1]));
+  return `
+  <h1 class="h1">الباقات والمدفوعات</h1>
+  <p class="sub">${active.length} باقة شغالة · ${leftTotal} جلسة متبقية</p>
+
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    ${stat('باقات نشطة', active.length, 'باقة')}
+    ${stat('جلسات متبقية', leftTotal, 'جلسة')}
+    ${stat('تحصيل النهاردة', num(todayPaid), CUR(), 'good')}
+  </div>
+
+  <div class="block">
+    <h2 class="h2">الباقات<span class="cnt">${PACKAGES.length} باقة</span></h2>
+    <div class="table">
+      <div class="row head t-pkg"><span>المريض</span><span>الباقة</span><span>المتبقي</span><span>تنتهي</span></div>
+      ${PACKAGES.map(p => {
+        const left = p.sessions - p.used;
+        return `<a class="row t-pkg" href="#/cases/${p.pid}">
+          <span class="who">${byId(p.pid).name}<span class="m-sub">${p.name}</span></span>
+          <span class="num">${p.name}</span>
+          <span class="num">${left} من ${p.sessions}</span>
+          <span class="num">${fmtDate(p.expiry)}</span>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">التحصيل حسب طريقة الدفع<span class="cnt">${money(paidTotal())} إجمالي</span></h2>
+    <div class="panel">
+      ${methods.map(([m,v]) => `
+        <div class="phase">
+          <span class="pn">${m}</span>
+          <span class="bar"><i style="width:${Math.round(v/maxM*100)}%"></i></span>
+          <span class="pv">${num(v)}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+
+function invRowsHTML(){
+  let list = INVOICES.slice().reverse();
+  if (state.invFilter === 'due') list = list.filter(i => paidOf(i) < totalOf(i));
+  if (state.invFilter === 'paid') list = list.filter(i => paidOf(i) >= totalOf(i));
+  if (!list.length) return `<div class="row"><span class="who">مفيش فواتير في التصنيف ده</span></div>`;
+  return list.map(inv => {
+    const p = byId(inv.pid), t = totalOf(inv), full = paidOf(inv) >= t;
+    return `<a class="row t-inv" href="#/invoices/${inv.no}">
+      <span class="num">${inv.no}<span class="m-sub">${fmtDate(inv.date)}</span></span>
+      <span class="who">${p.name}<span class="m-sub">${inv.no}</span></span>
+      <span class="money">${money(t)}</span>
+      <span class="pill ${full?'green':'amber'}">${full?'مدفوعة':'متبقي ' + money(t - paidOf(inv))}</span>
+    </a>`;
+  }).join('');
+}
+function viewInvoices(){
+  const due = dueList();
+  return `
+  <h1 class="h1">الفواتير</h1>
+  <p class="sub">${INVOICES.length} فاتورة · محصّل ${num(paidTotal())} · متأخر ${num(dueTotal())} ${CUR()} على ${due.length} فاتورة</p>
+  <div class="tools">
+    <div class="chips">
+      <button class="chip ${state.invFilter==='all'?'on':''}" onclick="setInvFilter('all')">الكل</button>
+      <button class="chip ${state.invFilter==='due'?'on':''}" onclick="setInvFilter('due')">متبقي</button>
+      <button class="chip ${state.invFilter==='paid'?'on':''}" onclick="setInvFilter('paid')">مدفوعة</button>
+    </div>
+  </div>
+  <div class="block" style="margin-top:22px">
+    <div class="table">
+      <div class="row head t-inv"><span>الفاتورة</span><span>المريض</span><span>الإجمالي</span><span>الحالة</span></div>
+      <div id="invRows">${invRowsHTML()}</div>
+    </div>
+  </div>`;
+}
+function setInvFilter(f){ state.invFilter = f; render(); }
+
+function invoiceHTML(inv){
+  const p = byId(inv.pid);
+  const gross = grossOf(inv), total = totalOf(inv), vat = total - gross;
+  const rest = total - paidOf(inv), full = rest <= 0;
+  return `
+    <div class="inv-top">
+      <div>
+        <div class="cname">${CONFIG.clinic.name}</div>
+        <div class="cmeta">${CONFIG.clinic.address}</div>
+        <div class="cmeta"><span class="ltr">${CONFIG.clinic.phone}</span> · س.ت <span class="ltr">${CONFIG.clinic.taxId}</span></div>
+      </div>
+      <div class="inv-no">
+        <div class="lbl">فاتورة رقم</div>
+        <div class="val">${inv.no}</div>
+        <div class="lbl" style="margin-top:6px">${fmtDate(inv.date)}</div>
+      </div>
+    </div>
+    <div class="inv-pat">
+      <div><div class="k">المريض</div><div class="v">${p.name}</div></div>
+      <div><div class="k">التليفون</div><div class="v"><span class="ltr">${p.phone}</span></div></div>
+      <div><div class="k">الأخصائي</div><div class="v">${thName(p.th)}</div></div>
+    </div>
+    <table class="inv-table">
+      <thead><tr><th>البيان</th><th>الكمية</th><th class="c">السعر</th><th class="c">الإجمالي</th></tr></thead>
+      <tbody>
+        ${inv.items.map(it => `<tr>
+          <td>${it.desc}</td><td>${it.qty}</td>
+          <td class="c">${num(it.unit)}</td><td class="c">${num(it.qty*it.unit)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="inv-tot">
+      <table>
+        <tr><td class="k">الإجمالي قبل الضريبة</td><td class="v">${money(gross)}</td></tr>
+        <tr><td class="k">${VAT() > 0 ? 'ضريبة القيمة المضافة ' + Math.round(VAT()*100) + '٪' : 'ضريبة القيمة المضافة (معفاة)'}</td><td class="v">${money(vat)}</td></tr>
+        <tr class="big"><td class="k">الإجمالي</td><td class="v">${money(total)}</td></tr>
+        <tr><td class="k">المدفوع</td><td class="v">${money(paidOf(inv))}</td></tr>
+        <tr><td class="k">${full?'الباقي':'المتبقي'}</td><td class="v">${money(rest)}</td></tr>
+      </table>
+    </div>
+    <div class="inv-foot">
+      <span class="muted">طريقة الدفع: ${inv.m}</span>
+      <span class="stamp ${full?'paid':'due'}">${full?'مدفوعة':'غير مدفوعة'}</span>
+    </div>`;
+}
+function viewInvoice(no){
+  const inv = invoiceByNo(no);
+  if (!inv) return viewInvoices();
+  const full = paidOf(inv) >= totalOf(inv);
+  return `
+  <a class="back no-print" href="#/invoices">→ كل الفواتير</a>
+  <div class="inv">${invoiceHTML(inv)}</div>
+  <div class="inv-actions no-print">
+    ${full ? '' : `<button class="btn" onclick="openPay('${inv.no}')">تسجيل دفعة</button>`}
+    <button class="btn ghost" onclick="printInvoice('${inv.no}')">طباعة الفاتورة</button>
+  </div>`;
+}
+
+
+function viewReport(){
+  const rev = paidTotal(), prof = netProfit();
+  const months = MONTH_SERIES.map((m,i) => ({
+    m: m.m,
+    v: m.v === null ? rev : m.v,
+    prof: PROFIT_SERIES[i].v === null ? prof : PROFIT_SERIES[i].v,
+    now: m.v === null
+  }));
+  const max = Math.max(...months.map(x => x.v));
+  const CH = 150;
+  const paidPart = sum(STAFF.filter(s => s.status === 'paid'), netStaff);
+  const avgSession = Math.round(rev / sessionsTotal());
+  const collection = Math.round(rev / sum(INVOICES, totalOf) * 100);
+  return `
+  <h1 class="h1">التقرير الشهري</h1>
+  <p class="sub">ديسمبر 2026 · من 1 إلى 19</p>
+
+  <div class="stats">
+    ${stat('إيراد الشهر', num(rev), CUR(), 'good')}
+    ${stat('الرواتب', num(payrollTotal()), CUR())}
+    ${stat('المصاريف', num(costsTotal()), CUR())}
+    ${stat('صافي الربح', num(prof), CUR(), prof >= 0 ? 'good' : 'bad')}
+  </div>
+  <div class="facts">
+    <span>جلسات الشهر <b>${nf(sessionsTotal())}</b></span>
+    <span>متوسط الجلسة <b>${num(avgSession)}</b> ${CUR()}</span>
+    <span>نسبة التحصيل <b>${collection}٪</b></span>
+    <span>متأخرات <b>${num(dueTotal())}</b> ${CUR()}</span>
+    <span>هامش الربح <b>${margin()}٪</b></span>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">تطور الإيراد والربح</h2>
+    <div class="chart">
+      <div class="legend">
+        <span class="r"><i></i>الإيراد</span>
+        <span class="p"><i></i>صافي الربح</span>
+      </div>
+      <div class="bars" style="height:${CH+40}px">
+        ${months.map(x => `
+          <div class="bcol ${x.now?'now':''}">
+            <div class="top">${compact(x.v)}</div>
+            <div class="pair" style="height:${CH}px">
+              <div class="b" style="height:${Math.max(3, Math.round(x.v/max*CH))}px"></div>
+              <div class="b p" style="height:${Math.max(3, Math.round(x.prof/max*CH))}px"></div>
+            </div>
+            <div class="cap">${x.m}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2 class="h2">الصرفيات</h2>
+    <div class="grid2">
+      <div>
+        <div class="table">
+          <div class="row head t-pay"><span>الرواتب</span><span>الصافي</span><span>الحالة</span></div>
+          ${STAFF.map(s => {
+            const net = netStaff(s), paid = s.status === 'paid';
+            return `<div class="row t-pay">
+              <span class="who">${s.name}<span class="m-sub">${s.role}</span></span>
+              <span class="money">${money(net)}</span>
+              <span class="pill ${paid?'green':'amber'}">${paid?'مدفوع':'متبقي'}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="sum">
+          <span>إجمالي الرواتب <b>${money(payrollTotal())}</b></span>
+          <span>مدفوع <b>${money(paidPart)}</b></span>
+          <span>متبقي <b>${money(payrollTotal() - paidPart)}</b></span>
+        </div>
+      </div>
+      <div>
+        <div class="table">
+          <div class="row head t-cost"><span>مصاريف التشغيل</span><span>المبلغ</span></div>
+          ${COSTS.map(c => `<div class="row t-cost"><span>${c.k}</span><span class="money">${money(c.v)}</span></div>`).join('')}
+        </div>
+        <div class="sum"><span>إجمالي المصاريف <b>${money(costsTotal())}</b></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block no-print">
+    <button class="btn ghost" onclick="printReport()">طباعة التقرير</button>
+  </div>`;
+}
+
+
+function cardHTML(c){
+  const s = caseSessions(c);
+  const left = s.total - s.done;
+  return `
+    <div class="card-top">
+      <div>
+        <div class="cn">${CONFIG.clinic.name}</div>
+        <div class="cm">${CONFIG.clinic.address} · <span class="ltr">${CONFIG.clinic.phone}</span></div>
+      </div>
+      <div class="cc">كارت متابعة<b>${c.id}</b></div>
+    </div>
+    <div class="card-name">${c.name}</div>
+    <div class="card-meta">${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · <span class="ltr">${c.phone}</span></div>
+    <div class="card-kv">
+      <div><div class="k">الطبيب المحوّل</div><div class="v">${c.doctor.split(' — ')[0]}</div></div>
+      <div><div class="k">الأخصائي المسؤول</div><div class="v">${thName(c.th)}</div></div>
+      <div><div class="k">الجلسات</div><div class="v">${s.done} من ${s.total}</div></div>
+      <div><div class="k">المتبقي</div><div class="v">${left} جلسة</div></div>
+    </div>
+    <div class="card-sess">
+      ${Array.from({length:s.total}).map((_,i) => `<i class="${i < s.done ? 'on':''}">${i+1}</i>`).join('')}
+    </div>
+    <div class="card-foot">
+      <span>بداية الحالة: ${fmtDate(c.since)}</span>
+      <span>طريقة الدفع: ${c.pay}</span>
+      <span>برجاء إحضار الكارت مع كل زيارة</span>
+    </div>`;
+}
+
+
+function printDoc(html){
+  document.getElementById('printArea').innerHTML = html;
+  window.print();
+}
+window.onafterprint = () => { document.getElementById('printArea').innerHTML = ''; };
+
+function sheetHead(title){
+  return `<div class="p-head">
+    <div>
+      <h1>${CONFIG.clinic.name}</h1>
+      <div class="m">${CONFIG.clinic.address} · تليفون ${ltr(CONFIG.clinic.phone)} · س.ت ${ltr(CONFIG.clinic.taxId)}</div>
+    </div>
+    <div class="m">${title}</div>
+  </div>`;
+}
+function formSheetHTML(v, blank, deptT){
+  const f = (label, val, full) => `<div class="${full?'full':''}"><div class="p-l">${label}</div><div class="p-f">${blank ? '' : (val || '')}</div></div>`;
+  const box = (on, label) => `<span class="p-box">${on?'✓':''}</span>${label}`;
+  return `<div class="p-sheet">
+    ${sheetHead('استمارة حالة جديدة')}
+    <div class="p-title">${deptT}</div>
+    <div class="p-grid">
+      ${f('اسم الحالة', v.name)}
+      ${f('السن', v.age)}
+      ${f('النوع', v.sex)}
+      ${f('رقم الواتساب', v.phone)}
+      ${f('طريقة الدفع', v.pay)}
+      ${f('عدد الجلسات', v.sessions)}
+      ${f('الطبيب المحوّل', v.doctor)}
+      ${f('الأخصائي المسؤول', v.thName)}
+      <div><div class="p-l">عملت جلسات قبل كده؟</div><div class="p-f">${blank ? box(false,'نعم') + '&nbsp;&nbsp;&nbsp;' + box(false,'لا') : box(v.prev,'نعم') + '&nbsp;&nbsp;&nbsp;' + box(!v.prev,'لا')}</div></div>
+      ${f('تاريخ الحالة', fmtDate(v.date))}
+      ${f('تفاصيل الجلسات السابقة', v.prevNote, true)}
+      ${f('الشكوى / التشخيص', v.complaint, true)}
+    </div>
+    <div class="p-sig"><span>توقيع الاستقبال: ..............................</span><span>توقيع الحالة: ..............................</span></div>
+  </div>`;
+}
+function printBlankForm(deptK){
+  const d = { name:'', age:'', sex:'', phone:'', pay:'', sessions:'', doctor:'', thName:'', prev:false, prevNote:'', complaint:'', date:'' };
+  printDoc(formSheetHTML(d, true, deptOf(deptK).t));
+}
+function printFilledForm(caseId){
+  let v;
+  if (caseId){
+    const c = byId(caseId);
+    v = { name:c.name, age:c.age, sex:c.sex, phone:c.phone, pay:c.pay,
+          sessions:caseSessions(c).total, doctor:c.doctor, thName:thName(c.th),
+          prev:c.prev, prevNote:c.prevNote, complaint:c.complaint, date:c.since };
+    printDoc(formSheetHTML(v, false, deptOf(c.dept).t));
+  } else {
+    const d = state.draft || blankDraft();
+    v = { name:d.name, age:d.age, sex:d.sex, phone:d.phone, pay:d.pay, sessions:d.sessions,
+          doctor:d.doctor, thName:thName(d.th), prev:d.prev, prevNote:d.prevNote,
+          complaint:d.complaint, date:d.date };
+    printDoc(formSheetHTML(v, false, deptOf(state.newDept || 'physio').t));
+  }
+}
+function printCard(caseId){
+  const c = byId(caseId);
+  const s = caseSessions(c);
+  printDoc(`<div class="p-sheet">
+    <div class="p-card">
+      <div class="t">
+        <div><b>${CONFIG.clinic.name}</b><div style="font-size:10px">${CONFIG.clinic.address}</div></div>
+        <span>كارت متابعة<br>${ltr(c.id)}</span>
+      </div>
+      <h2>${c.name}</h2>
+      <div class="m">${deptOf(c.dept).t} · ${c.age} سنة · ${c.sex} · واتساب ${ltr(c.phone)}</div>
+      <div class="g">
+        <div><div class="k">الطبيب المحوّل</div><div class="v">${c.doctor}</div></div>
+        <div><div class="k">الأخصائي المسؤول</div><div class="v">${thName(c.th)}</div></div>
+        <div><div class="k">عدد الجلسات</div><div class="v">${s.total} جلسة</div></div>
+        <div><div class="k">الجلسات المكتملة</div><div class="v">${s.done}</div></div>
+        <div><div class="k">الجلسات المتبقية</div><div class="v">${s.total - s.done}</div></div>
+        <div><div class="k">طريقة الدفع</div><div class="v">${c.pay}</div></div>
+        <div><div class="k">بداية الحالة</div><div class="v">${fmtDate(c.since)}</div></div>
+      </div>
+      <div class="sq">${Array.from({length:s.total}).map((_,i) => `<i class="${i < s.done ? 'on':''}">${i+1}</i>`).join('')}</div>
+      <div class="ft"><span>برجاء إحضار الكارت مع كل زيارة</span><span>${ltr(CONFIG.clinic.phone)}</span></div>
+    </div>
+  </div>`);
+}
+function printInvoice(no){
+  const inv = invoiceByNo(no);
+  printDoc(`<div class="p-sheet"><div class="inv" style="border:0;padding:0">${invoiceHTML(inv)}</div></div>`);
+}
+function printReport(){
+  printDoc(`<div class="p-sheet">${document.getElementById('view').innerHTML}</div>`);
+}
+
+
+/* ---------- المواعيد ---------- */
+function viewAppts(){
+  const all = isTH() ? APPOINTMENTS.filter(a => a.th === R().th) : APPOINTMENTS;
+  const list = all.filter(a => a.day === state.day);
+  const done = list.filter(a => a.status === 'done').length;
+  const noshow = list.filter(a => a.status === 'noshow').length;
+  const dateLbl = state.day === 0 ? TODAY : TOMORROW;
+  return `
+  <h1 class="h1">المواعيد</h1>
+  <p class="sub">${dateLbl} · ${list.length} موعد${state.day === 0 ? ` · ${done} خلصوا · ${noshow} لم يحضر` : ''}</p>
+  <div class="tools">
+    <div class="chips">
+      <button class="chip ${state.day===0?'on':''}" onclick="setDay(0)">النهاردة</button>
+      <button class="chip ${state.day===1?'on':''}" onclick="setDay(1)">بكرة</button>
+    </div>
+  </div>
+  <div class="block" style="margin-top:22px">
+    <div class="table">
+      <div class="row head t-appt"><span>الوقت</span><span>المريض</span><span>الجلسة</span><span>الحالة</span></div>
+      ${list.map(a => {
+        const p = byId(a.pid), s = ST[a.status];
+        return `<a class="row t-appt" href="#/cases/${p.id}">
+          <span class="num">${a.time}</span>
+          <span class="who">${p.name}<span class="m-sub">${a.type} · ${a.room}</span></span>
+          <span class="sess">${a.type}</span>
+          <span><span class="pill ${s.c}">${s.t}</span></span>
+        </a>`;
+      }).join('') || '<div class="empty">مفيش مواعيد في اليوم ده</div>'}
+    </div>
+  </div>`;
+}
+function setDay(d){ state.day = d; render(); }
+
+/* ---------- العملة والضريبة ---------- */
+function mountMarket(){
+  const html = Object.keys(MARKETS).map(k =>
+    `<option value="${k}"${CONFIG.market===k?' selected':''}>${MARKETS[k].label}</option>`).join('');
+  ['mktSide','mktTop'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+}
+function setMarket(k){
+  if (!MARKETS[k] || k === CONFIG.market) return;
+  CONFIG.market = k;
+  try { localStorage.setItem('clinic-market', k); } catch(e){}
+  mountMarket(); render();
+}
+
+function openPay(no){
+  const inv = invoiceByNo(no);
+  const rest = totalOf(inv) - paidOf(inv);
+  const restD = Math.max(1, Math.round(rest * RATE()));
+  document.getElementById('modal').innerHTML = `
+    <div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="dialog">
+        <h3>تسجيل دفعة</h3>
+        <p class="dlg-sub">${inv.no} · ${byId(inv.pid).name} · المتبقي ${money(rest)}</p>
+        <label>المبلغ <input id="pay-amount" type="number" inputmode="numeric" min="1" max="${restD}" value="${restD}"></label>
+        <label>طريقة الدفع
+          <select id="pay-method">
+            <option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option>
+            <option>بطاقة</option><option>تحويل بنكي</option>
+          </select>
+        </label>
+        <div class="dlg-actions">
+          <button class="btn" onclick="confirmPay('${inv.no}')">تسجيل الدفعة</button>
+          <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeModal(){ document.getElementById('modal').innerHTML = ''; }
+function confirmPay(no){
+  const inv = invoiceByNo(no);
+  const rest = totalOf(inv) - paidOf(inv);
+  const amtD = Math.max(0, Math.min(Math.round(Number(document.getElementById('pay-amount').value) || 0), Math.round(rest * RATE())));
+  if (!amtD){ closeModal(); return; }
+  const amt = Math.round(amtD / RATE());
+  setPaid(inv, paidOf(inv) + amt);
+  inv.m = document.getElementById('pay-method').value;
+  todayExtra += amt;
+  closeModal(); render();
+  toast('تم تسجيل دفعة ' + money(amt) + ' — الأرقام اتحدثت في كل الشاشات');
+}
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.innerHTML = `<span>${msg}</span>`;
+  el.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+}
+
+
+/* ---------- التوجيه ---------- */
+function allowed(sec){
+  const nav = R().nav;
+  if (nav.includes(sec)) return true;
+  if (sec === 'cases') return true;                       /* ملف الحالة نفسه بيتقفل حسب الدور */
+  if (sec === 'split') return state.role === 'owner' || state.role === 'admin';
+  return false;
+}
+function resetDraft(){ state.draft = null; state.newDept = null; }
+function render(){
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  let sec = parts[0] || homeOf(state.role);
+  if (!PAGES[sec] || !allowed(sec)){
+    sec = homeOf(state.role);
+    parts.length = 0;
+    try { history.replaceState(null, '', '#/' + sec); } catch(e){ location.hash = '#/' + sec; }
+  }
+  let html = '';
+  if (sec === 'home') html = viewOwnerHome();
+  else if (sec === 'admin') html = viewAdminHome();
+  else if (sec === 'split') html = viewSplit();
+  else if (sec === 'desk') html = viewDesk();
+  else if (sec === 'myday') html = viewMyDay();
+  else if (sec === 'earnings') html = viewEarnings();
+  else if (sec === 'cases' || sec === 'mycases') html = parts[1] ? viewCase(parts[1], parts[2]) : viewCases();
+  else if (sec === 'new') html = viewNewCase(parts[1]);
+  else if (sec === 'appts') html = viewAppts();
+  else if (sec === 'team') html = parts[1] ? (parts[2] ? viewCase(parts[2]) : viewTeamMember(parts[1])) : viewTeam();
+  else if (sec === 'packages') html = viewPackages();
+  else if (sec === 'invoices') html = parts[1] ? viewInvoice(parts[1]) : viewInvoices();
+  else if (sec === 'report') html = viewReport();
+  else html = viewOwnerHome();
+
+  document.getElementById('view').innerHTML = html;
+  const nav = R().nav;
+  const active = nav.includes(sec) ? sec
+    : (sec === 'cases' && nav.includes('mycases')) ? 'mycases'
+    : (sec === 'cases' && nav.includes('cases')) ? 'cases'
+    : (sec === 'split' && nav.includes('admin')) ? 'admin'
+    : '';
+  markActive(active);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- فحص الأرقام والأدوار (?check=1) ---------- */
+function selfCheck(){
+  const out = [];
+  const ok = (name, cond, detail) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (detail !== undefined ? ' :: ' + detail : ''));
+  ok('عدد الحالات 26', CASES.length === 26, CASES.length);
+  ok('عدد الفواتير 47', INVOICES.length === 47, INVOICES.length);
+  ok('إجمالي الفواتير = مدفوع + متأخر',
+     sum(INVOICES, totalOf) === paidTotal() + dueTotal(),
+     `${sum(INVOICES, totalOf)} = ${paidTotal()} + ${dueTotal()}`);
+  ok('المدفوع على مستوى الحالات = إيراد الشهر',
+     sum(CASES, c => paidOfCase(c.id)) === paidTotal(), `${sum(CASES, c => paidOfCase(c.id))} vs ${paidTotal()}`);
+  ok('كل حالة ليها معالج موجود', CASES.every(c => !!TH[c.th]), CASES.filter(c => !TH[c.th]).length);
+  CASES.forEach(c => {
+    const s = caseSessions(c);
+    ok(`جلسات ${c.id}`, s.done <= s.total, `${s.done}/${s.total}`);
+    if (c.plan) ok(`خطة ${c.id} = المكتمل`, sum(c.plan, ph => ph[0]) === s.done, `${sum(c.plan, ph => ph[0])} vs ${s.done}`);
+  });
+  THERAPISTS.forEach(t => {
+    const a = attOf(t);
+    const fromCases = sum(casesOfTh(t.id), c => shareOfCase(c));
+    ok(`نصيب ${t.id} من الحالات = جلساته × سعر الجلسة`,
+       fromCases === t.per * sessionsOf(t.id), `${fromCases} vs ${t.per * sessionsOf(t.id)}`);
+    ok(`راتب ${t.id} = أساسي + جلسات + حافز − خصومات`,
+       earnOf(t) === (STAFF.find(s => s.th === t.id).base + t.per * sessionsOf(t.id) + STAFF.find(s => s.th === t.id).bonus - STAFF.find(s => s.th === t.id).ins - STAFF.find(s => s.th === t.id).adv),
+       earnOf(t));
+    ok(`التزام ${t.id} بين 0 و10`, a.score >= 0 && a.score <= 10, a.score);
+    ok(`تقييم ${t.id} بين 0 و10`, t.rating >= 0 && t.rating <= 10, t.rating);
+  });
+  ok('جلسات المعالجين = جلسات الشهر في التقرير', sessionsTotal() === sum(MONTH_SESSIONS_BY_TYPE, x => x.n),
+     `${sessionsTotal()} vs ${sum(MONTH_SESSIONS_BY_TYPE, x => x.n)}`);
+  ok('الربح = إيراد − رواتب − مصاريف',
+     netProfit() === paidTotal() - payrollTotal() - costsTotal(),
+     `${netProfit()} = ${paidTotal()} − ${payrollTotal()} − ${costsTotal()}`);
+  INVOICES.forEach(i => ok(`دفعة ${i.no}`, paidOf(i) <= totalOf(i), `${paidOf(i)}/${totalOf(i)}`));
+  PACKAGES.forEach(p => {
+    const inv = invoiceByKey(p.id);
+    ok(`فاتورة الباقة ${p.id}`, !!inv && totalOf(inv) === pkgTotal(p), inv ? `${totalOf(inv)}` : 'missing');
+  });
+
+  /* الأدوار: كل دور يشوف صفحاته، والباقي مقفول */
+  const FORBID = {
+    owner: [],
+    admin: ['home','team','report','new','desk','myday','earnings','appts'],
+    secretary: ['home','team','report','packages','admin','split','myday','earnings'],
+    T1: ['home','admin','split','team','report','packages','invoices','new','desk','appts'],
+    T2: ['home','admin','split','team','report','packages','invoices','new','desk','appts'],
+    T3: ['home','admin','split','team','report','packages','invoices','new','desk','appts']
+  };
+  const saved = state.role;
+  Object.keys(ROLES).forEach(r => {
+    state.role = r;
+    ROLES[r].nav.forEach(sec => ok(`دور ${r} يشوف ${sec}`, allowed(sec)));
+    (FORBID[r] || []).forEach(sec => ok(`دور ${r} مقفول عليه ${sec}`, !allowed(sec)));
+    if (ROLES[r].th) ok(`دور ${r} بيشوف حالاته بس`, myCases().every(c => c.th === ROLES[r].th), myCases().length);
+    else ok(`دور ${r} بيشوف كل الحالات`, CASES.length === 26);
+  });
+  state.role = saved;
+
+  out.push('---');
+  out.push(`حالات ${CASES.length} (${CASES.filter(c=>!c.closed).length} نشطة / ${CASES.filter(c=>c.closed).length} منتهية) · إيراد ${paidTotal()} · متأخر ${dueTotal()} · رواتب ${payrollTotal()} · ربح ${netProfit()} · هامش ${margin()}% · جلسات ${sessionsTotal()}`);
+  out.push(THERAPISTS.map(t => `${t.id}: ${sessionsOf(t.id)} جلسة · ${earnOf(t)} · التزام ${attOf(t).score}`).join(' | '));
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'direction:ltr;text-align:left;font:13px/1.55 monospace;background:#fff;padding:20px;margin:0;white-space:pre-wrap';
+  pre.textContent = out.join('\n');
+  document.body.innerHTML = '';
+  document.body.appendChild(pre);
+}
+
+/* ---------- البداية ---------- */
+try { const r = localStorage.getItem('clinic-role'); if (r && ROLES[r]) state.role = r; } catch(e){}
+try { const m = localStorage.getItem('clinic-market'); if (m && MARKETS[m]) CONFIG.market = m; } catch(e){}
+mountRoles(); mountMarket(); renderNav(); render();
+window.addEventListener('hashchange', () => { renderNav(); render(); });
+if (location.search.includes('check')) selfCheck();
+
+</script>
+</body>
+</html>
