@@ -60,6 +60,12 @@ button{font-family:inherit}
 .nav a:hover{background:var(--accent-soft);color:var(--accent)}
 .nav a.on{background:var(--accent);color:#fff}
 .side-foot{margin-top:auto;padding:0 8px}
+.mkt{
+  display:block;width:100%;margin-bottom:10px;padding:7px 10px;border-radius:10px;
+  font-family:inherit;font-size:13px;font-weight:700;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);cursor:pointer;
+}
+.mkt:hover,.mkt:focus{border-color:var(--accent);color:var(--accent);outline:none}
 .demo-tag{
   display:inline-block;font-size:13px;font-weight:700;color:var(--amber);
   background:var(--amber-bg);border-radius:999px;padding:6px 12px;
@@ -278,6 +284,8 @@ a.row:hover{background:var(--accent-soft)}
     padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:24px;
   }
   .mhead .name{font-size:17px;font-weight:800}
+  .mhead{flex-wrap:wrap}
+  .mkt{order:9;flex:0 0 auto;width:auto;max-width:none;margin:8px 0 0;font-size:12px;padding:6px 10px}
   .mhead .sub{font-size:13px;margin-top:2px}
   .h1{font-size:27px}
   .stats{gap:14px;margin-top:24px}
@@ -331,7 +339,7 @@ a.row:hover{background:var(--accent-soft)}
 /* ---------- الطباعة ---------- */
 @media print{
   body{background:#fff}
-  .side,.tabbar,.mhead,.no-print,.back{display:none!important}
+  .side,.tabbar,.mhead,.no-print,.back,.mkt{display:none!important}
   .main{padding:0}
   .inv{border:0;padding:0}
   .h1,.sub{display:none}
@@ -551,9 +559,15 @@ a.row:hover{background:var(--accent-soft)}
    كل الأرقام محسوبة من نفس البيانات، فتتطابق الشاشات مع بعضها.
    ======================================================================= */
 
+/* أساس البيانات التجريبية: أسعار مصرية + 14٪ ض.م.
+   كل الأرقام متخزنة على الأساس ده، والتحويل للعملة التانية بيحصل وقت العرض بس. */
+const BASE_VAT = 0.14;
+const MARKETS = {
+  eg: { cur:"ج.م", rate:1,    vat:0.14, label:"مصر — ج.م + 14٪ ض.م" },
+  ly: { cur:"د.ل", rate:0.10, vat:0,    label:"ليبيا — د.ل بدون ض.م" }
+};
 const CONFIG = {
-  currency: "ج.م",
-  vat: 0.14,
+  market: "eg",
   clinic: {
     name: "مركز النور للعلاج الطبيعي",
     branch: "فرع فوة — كفر الشيخ",
@@ -564,6 +578,10 @@ const CONFIG = {
   },
   demoDate: "2026-12-19"
 };
+const MKT  = () => MARKETS[CONFIG.market] || MARKETS.eg;
+const RATE = () => MKT().rate;
+const VAT  = () => MKT().vat;
+const CUR  = () => MKT().cur;
 
 /* ------------------------- الأقسام والأطباء ------------------------- */
 const DEPTS = [
@@ -972,10 +990,13 @@ const COSTS = [
 /* ------------------------- حسابات مشتركة ------------------------- */
 const sum = (a,f) => a.reduce((s,x) => s + f(x), 0);
 const grossOf = inv => sum(inv.items, it => it.qty * it.unit);
-const totalOf = inv => Math.round(grossOf(inv) * (1 + CONFIG.vat));
-const paidTotal = () => sum(INVOICES, i => i.paid);
-const dueList = () => INVOICES.filter(i => i.paid < totalOf(i));
-const dueTotal = () => sum(dueList(), i => totalOf(i) - i.paid);
+const totalOf = inv => Math.round(grossOf(inv) * (1 + VAT()));
+/* الدفعة متخزنة كنسبة من الفاتورة، عشان لو الضريبة اتغيرت الحساب يفضل مظبوط */
+const paidOf = inv => Math.round(grossOf(inv) * (1 + VAT()) * (inv.pr || 0));
+const setPaid = (inv, amt) => { const b = grossOf(inv) * (1 + VAT()); inv.pr = b ? amt / b : 0; };
+const paidTotal = () => sum(INVOICES, i => paidOf(i));
+const dueList = () => INVOICES.filter(i => paidOf(i) < totalOf(i));
+const dueTotal = () => sum(dueList(), i => totalOf(i) - paidOf(i));
 const sessionsOf = thId => { const x = MONTH_SESSIONS_BY_TH.find(y => y.k === thId); return x ? x.n : 0; };
 const sessionsTotal = () => sum(MONTH_SESSIONS_BY_TYPE, x => x.n);
 const netStaff = s => s.base + (s.th ? s.per * sessionsOf(s.th) : 0) + s.bonus - s.ins - s.adv;
@@ -989,8 +1010,9 @@ const invoiceByNo = no => INVOICES.find(i => i.no === no);
 const invoiceByKey = k => INVOICES.find(i => i.k === k);
 const pkgsOf = pid => PACKAGES.filter(p => p.pid === pid);
 const invoicesOf = pid => INVOICES.filter(i => i.pid === pid);
-const pkgPaid = p => { const inv = invoiceByKey(p.id); return inv ? inv.paid : 0; };
-const pkgTotal = p => Math.round(p.price * (1 + CONFIG.vat));
+const pkgPaid = p => { const inv = invoiceByKey(p.id); return inv ? paidOf(inv) : 0; };
+const pkgTotal = p => Math.round(p.price * (1 + VAT()));
+INVOICES.forEach(i => { const b = grossOf(i) * (1 + BASE_VAT); i.pr = b ? i.paid / b : 0; });
 
 /* ---------- جلسات الحالة ---------- */
 /* لو الحالة عليها باقة، عدد الجلسات بيتحسب من الباقة نفسها.
@@ -1035,8 +1057,9 @@ const casesByDept = k => CASES.filter(c => c.dept === k);
    ======================================================================= */
 
 const nf = n => Number(n).toLocaleString('en-US');
-const money = n => nf(n) + ' ' + CONFIG.currency;
-const compact = n => n >= 1000 ? (n/1000).toFixed(n >= 10000 ? 0 : 1) + ' ألف' : nf(n);
+const num = n => nf(Math.round(Number(n) * RATE()));           /* رقم بعملة العرض من غير الرمز */
+const money = n => num(n) + ' ' + CUR();
+const compact = n => { const v = Math.round(Number(n) * RATE()); return v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1) + ' ألف' : nf(v); };
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtDate = d => { if(!d) return ''; const [y,m,dd] = d.split('-'); return `${Number(dd)} ${MONTHS[Number(m)-1]} ${y}`; };
 const ltr = s => `<span dir="ltr" style="unicode-bidi:isolate">${s}</span>`;
@@ -1110,8 +1133,8 @@ function viewOverview(){
   <div class="stats">
     ${stat('حالات مسجلة', nf(CASES.length), 'حالة', '', '#/cases')}
     ${stat('حالات النهاردة', nf(casesToday()), 'حالة', 'good', '#/cases')}
-    ${stat('إيراد الشهر', nf(paidTotal()), CONFIG.currency, '', '#/report')}
-    ${stat('متأخرات', nf(dueTotal()), CONFIG.currency, 'bad', '#/invoices/due')}
+    ${stat('إيراد الشهر', num(paidTotal()), CUR(), '', '#/report')}
+    ${stat('متأخرات', num(dueTotal()), CUR(), 'bad', '#/invoices/due')}
   </div>
 
   <div class="block">
@@ -1457,7 +1480,7 @@ function viewCase(id){
       ${(() => {
         const invs = invoicesOf(c.id);
         if (!invs.length) return `<p style="color:var(--muted)">مفيش فواتير للحالة دي لسه.</p>`;
-        const billed = sum(invs, totalOf), paid = sum(invs, i => i.paid), due = billed - paid;
+        const billed = sum(invs, totalOf), paid = sum(invs, i => paidOf(i)), due = billed - paid;
         return `<div class="fin" style="padding:0;border:0">
           <div class="line"><span>إجمالي الفواتير</span><span class="v">${money(billed)}</span></div>
           <div class="line"><span>المدفوع</span><span class="v">${money(paid)}</span></div>
@@ -1700,9 +1723,9 @@ function setDay(d){ state.day = d; render(); }
 function viewPackages(){
   const active = PACKAGES.filter(p => (p.sessions - p.used) > 0);
   const leftTotal = sum(PACKAGES, p => p.sessions - p.used);
-  const todayPaid = sum(INVOICES.filter(i => i.d === CONFIG.demoDate), i => i.paid) + todayExtra;
+  const todayPaid = sum(INVOICES.filter(i => i.d === CONFIG.demoDate), i => paidOf(i)) + todayExtra;
   const byMethod = {};
-  INVOICES.forEach(i => { if (i.paid > 0) byMethod[i.m] = (byMethod[i.m] || 0) + i.paid; });
+  INVOICES.forEach(i => { const pd = paidOf(i); if (pd > 0) byMethod[i.m] = (byMethod[i.m] || 0) + pd; });
   const methods = Object.entries(byMethod).sort((a,b) => b[1] - a[1]);
   const maxM = Math.max(...methods.map(m => m[1]));
   return `
@@ -1712,7 +1735,7 @@ function viewPackages(){
   <div class="stats" style="grid-template-columns:repeat(3,1fr)">
     ${stat('باقات نشطة', active.length, 'باقة')}
     ${stat('جلسات متبقية', leftTotal, 'جلسة')}
-    ${stat('تحصيل النهاردة', nf(todayPaid), CONFIG.currency, 'good')}
+    ${stat('تحصيل النهاردة', num(todayPaid), CUR(), 'good')}
   </div>
 
   <div class="block">
@@ -1738,7 +1761,7 @@ function viewPackages(){
         <div class="phase">
           <span class="pn">${m}</span>
           <span class="bar"><i style="width:${Math.round(v/maxM*100)}%"></i></span>
-          <span class="pv">${nf(v)}</span>
+          <span class="pv">${num(v)}</span>
         </div>`).join('')}
     </div>
   </div>`;
@@ -1747,16 +1770,16 @@ function viewPackages(){
 /* ---------- الفواتير ---------- */
 function invRowsHTML(){
   let list = INVOICES.slice().reverse();
-  if (state.invFilter === 'due') list = list.filter(i => i.paid < totalOf(i));
-  if (state.invFilter === 'paid') list = list.filter(i => i.paid >= totalOf(i));
+  if (state.invFilter === 'due') list = list.filter(i => paidOf(i) < totalOf(i));
+  if (state.invFilter === 'paid') list = list.filter(i => paidOf(i) >= totalOf(i));
   if (!list.length) return `<div class="row"><span class="who">مفيش فواتير في التصنيف ده</span></div>`;
   return list.map(inv => {
-    const p = byId(inv.pid), t = totalOf(inv), full = inv.paid >= t;
+    const p = byId(inv.pid), t = totalOf(inv), full = paidOf(inv) >= t;
     return `<a class="row t-inv" href="#/invoices/${inv.no}">
       <span class="num">${inv.no}<span class="m-sub">${fmtDate(inv.date)}</span></span>
       <span class="who">${p.name}<span class="m-sub">${inv.no}</span></span>
       <span class="money">${money(t)}</span>
-      <span class="pill ${full?'green':'amber'}">${full?'مدفوعة':'متبقي ' + nf(t - inv.paid)}</span>
+      <span class="pill ${full?'green':'amber'}">${full?'مدفوعة':'متبقي ' + money(t - paidOf(inv))}</span>
     </a>`;
   }).join('');
 }
@@ -1764,7 +1787,7 @@ function viewInvoices(){
   const due = dueList();
   return `
   <h1 class="h1">الفواتير</h1>
-  <p class="sub">${INVOICES.length} فاتورة · محصّل ${nf(paidTotal())} · متأخر ${nf(dueTotal())} ${CONFIG.currency} على ${due.length} فاتورة</p>
+  <p class="sub">${INVOICES.length} فاتورة · محصّل ${num(paidTotal())} · متأخر ${num(dueTotal())} ${CUR()} على ${due.length} فاتورة</p>
   <div class="tools">
     <div class="chips">
       <button class="chip ${state.invFilter==='all'?'on':''}" onclick="setInvFilter('all')">الكل</button>
@@ -1784,7 +1807,7 @@ function setInvFilter(f){ state.invFilter = f; render(); }
 function invoiceHTML(inv){
   const p = byId(inv.pid);
   const gross = grossOf(inv), total = totalOf(inv), vat = total - gross;
-  const rest = total - inv.paid, full = rest <= 0;
+  const rest = total - paidOf(inv), full = rest <= 0;
   return `
     <div class="inv-top">
       <div>
@@ -1808,16 +1831,16 @@ function invoiceHTML(inv){
       <tbody>
         ${inv.items.map(it => `<tr>
           <td>${it.desc}</td><td>${it.qty}</td>
-          <td class="c">${nf(it.unit)}</td><td class="c">${nf(it.qty*it.unit)}</td>
+          <td class="c">${num(it.unit)}</td><td class="c">${num(it.qty*it.unit)}</td>
         </tr>`).join('')}
       </tbody>
     </table>
     <div class="inv-tot">
       <table>
         <tr><td class="k">الإجمالي قبل الضريبة</td><td class="v">${money(gross)}</td></tr>
-        <tr><td class="k">ضريبة القيمة المضافة ${Math.round(CONFIG.vat*100)}٪</td><td class="v">${money(vat)}</td></tr>
+        <tr><td class="k">${VAT() > 0 ? 'ضريبة القيمة المضافة ' + Math.round(VAT()*100) + '٪' : 'ضريبة القيمة المضافة (معفاة)'}</td><td class="v">${money(vat)}</td></tr>
         <tr class="big"><td class="k">الإجمالي</td><td class="v">${money(total)}</td></tr>
-        <tr><td class="k">المدفوع</td><td class="v">${money(inv.paid)}</td></tr>
+        <tr><td class="k">المدفوع</td><td class="v">${money(paidOf(inv))}</td></tr>
         <tr><td class="k">${full?'الباقي':'المتبقي'}</td><td class="v">${money(rest)}</td></tr>
       </table>
     </div>
@@ -1829,7 +1852,7 @@ function invoiceHTML(inv){
 function viewInvoice(no){
   const inv = invoiceByNo(no);
   if (!inv) return viewInvoices();
-  const full = inv.paid >= totalOf(inv);
+  const full = paidOf(inv) >= totalOf(inv);
   return `
   <a class="back no-print" href="#/invoices">→ كل الفواتير</a>
   <div class="inv">${invoiceHTML(inv)}</div>
@@ -1858,16 +1881,16 @@ function viewReport(){
   <p class="sub">ديسمبر 2026 · من 1 إلى 19</p>
 
   <div class="stats">
-    ${stat('إيراد الشهر', nf(rev), CONFIG.currency, 'good')}
-    ${stat('الرواتب', nf(payrollTotal()), CONFIG.currency)}
-    ${stat('المصاريف', nf(costsTotal()), CONFIG.currency)}
-    ${stat('صافي الربح', nf(prof), CONFIG.currency, prof >= 0 ? 'good' : 'bad')}
+    ${stat('إيراد الشهر', num(rev), CUR(), 'good')}
+    ${stat('الرواتب', num(payrollTotal()), CUR())}
+    ${stat('المصاريف', num(costsTotal()), CUR())}
+    ${stat('صافي الربح', num(prof), CUR(), prof >= 0 ? 'good' : 'bad')}
   </div>
   <div class="facts">
     <span>جلسات الشهر <b>${nf(sessionsTotal())}</b></span>
-    <span>متوسط الجلسة <b>${nf(avgSession)}</b> ${CONFIG.currency}</span>
+    <span>متوسط الجلسة <b>${num(avgSession)}</b> ${CUR()}</span>
     <span>نسبة التحصيل <b>${collection}٪</b></span>
-    <span>متأخرات <b>${nf(dueTotal())}</b> ${CONFIG.currency}</span>
+    <span>متأخرات <b>${num(dueTotal())}</b> ${CUR()}</span>
     <span>هامش الربح <b>${margin()}٪</b></span>
   </div>
 
@@ -2050,6 +2073,26 @@ function printReport(){
   printDoc(`<div class="p-sheet">${document.getElementById('view').innerHTML}</div>`);
 }
 
+/* ---------- العملة والضريبة ---------- */
+function marketHTML(){
+  return `<select class="mkt" onchange="setMarket(this.value)" title="العملة والضريبة">` +
+    Object.keys(MARKETS).map(k => `<option value="${k}"${CONFIG.market===k?' selected':''}>${MARKETS[k].label}</option>`).join('') +
+    `</select>`;
+}
+function mountMarket(){
+  const foot = document.querySelector('.side-foot');
+  if (foot && !foot.querySelector('.mkt')) foot.insertAdjacentHTML('afterbegin', marketHTML());
+  const mh = document.querySelector('.mhead');
+  if (mh && !mh.querySelector('.mkt')) mh.insertAdjacentHTML('beforeend', marketHTML());
+}
+function setMarket(k){
+  if (!MARKETS[k] || k === CONFIG.market) return;
+  CONFIG.market = k;
+  try { localStorage.setItem('clinic-market', k); } catch(e){}
+  document.querySelectorAll('.mkt').forEach(s => { s.value = k; });
+  render();
+}
+
 /* ---------- التوجيه ---------- */
 function resetDraft(){ state.draft = null; state.newDept = null; }
 function render(){
@@ -2085,13 +2128,14 @@ window.addEventListener('hashchange', render);
 /* ---------- تسجيل دفعة ---------- */
 function openPay(no){
   const inv = invoiceByNo(no);
-  const rest = totalOf(inv) - inv.paid;
+  const rest = totalOf(inv) - paidOf(inv);
+  const restD = Math.max(1, Math.round(rest * RATE()));
   document.getElementById('modal').innerHTML = `
     <div class="overlay" onclick="if(event.target===this)closeModal()">
       <div class="dialog">
         <h3>تسجيل دفعة</h3>
         <p class="dlg-sub">${inv.no} · ${byId(inv.pid).name} · المتبقي ${money(rest)}</p>
-        <label>المبلغ <input id="pay-amount" type="number" inputmode="numeric" min="1" max="${rest}" value="${rest}"></label>
+        <label>المبلغ <input id="pay-amount" type="number" inputmode="numeric" min="1" max="${restD}" value="${restD}"></label>
         <label>طريقة الدفع
           <select id="pay-method">
             <option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option>
@@ -2108,10 +2152,11 @@ function openPay(no){
 function closeModal(){ document.getElementById('modal').innerHTML = ''; }
 function confirmPay(no){
   const inv = invoiceByNo(no);
-  const rest = totalOf(inv) - inv.paid;
-  const amt = Math.max(0, Math.min(Math.round(Number(document.getElementById('pay-amount').value) || 0), rest));
-  if (!amt){ closeModal(); return; }
-  inv.paid += amt;
+  const rest = totalOf(inv) - paidOf(inv);
+  const amtD = Math.max(0, Math.min(Math.round(Number(document.getElementById('pay-amount').value) || 0), Math.round(rest * RATE())));
+  if (!amtD){ closeModal(); return; }
+  const amt = Math.round(amtD / RATE());
+  setPaid(inv, paidOf(inv) + amt);
   inv.m = document.getElementById('pay-method').value;
   todayExtra += amt;
   closeModal(); render();
@@ -2156,7 +2201,7 @@ function selfCheck(){
     const inv = invoiceByKey(p.id);
     ok(`فاتورة الباقة ${p.id}`, !!inv && totalOf(inv) === pkgTotal(p), inv ? `${totalOf(inv)}` : 'missing');
   });
-  INVOICES.forEach(i => ok(`دفعة ${i.no}`, i.paid <= totalOf(i), `${i.paid}/${totalOf(i)}`));
+  INVOICES.forEach(i => ok(`دفعة ${i.no}`, paidOf(i) <= totalOf(i), `${paidOf(i)}/${totalOf(i)}`));
   out.push('---');
   out.push(`حالات ${CASES.length} · إيراد ${paidTotal()} · متأخر ${dueTotal()} · رواتب ${payrollTotal()} · ربح ${netProfit()} · هامش ${margin()}%`);
   const pre = document.createElement('pre');
@@ -2166,6 +2211,8 @@ function selfCheck(){
   document.body.appendChild(pre);
 }
 
+try { const m = localStorage.getItem('clinic-market'); if (m && MARKETS[m]) CONFIG.market = m; } catch(e){}
+mountMarket();
 render();
 if (location.search.includes('check')) selfCheck();
 
