@@ -1,0 +1,27 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/database';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+    supabaseAnonKey &&
+    supabaseUrl.startsWith('http') &&
+    !supabaseUrl.includes('your-project-ref'),
+);
+
+const fallbackUrl = 'https://placeholder.supabase.co';
+const fallbackKey = 'placeholder-anon-key';
+
+export const supabase: SupabaseClient<Database> = createClient<Database>(
+  isSupabaseConfigured && supabaseUrl ? supabaseUrl : fallbackUrl,
+  isSupabaseConfigured && supabaseAnonKey ? supabaseAnonKey : fallbackKey,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  },
+);

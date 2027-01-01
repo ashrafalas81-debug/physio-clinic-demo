@@ -1,0 +1,31 @@
+{
+  "name": "مركز الأهرام للعلاج الطبيعي والتأهيل",
+  "short_name": "مركز الأهرام",
+  "description": "Al-Ahram Physiotherapy & Rehabilitation",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/physio-clinic-demo/",
+  "display": "standalone",
+  "background_color": "#F6F9FB",
+  "theme_color": "#1C9FE5",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
