@@ -11,6 +11,7 @@ import {
 import { APPOINTMENT_STATUS_LABELS } from '../lib/clinical';
 import { mapClinicalErrorToArabic } from '../lib/errors';
 import { buildAppointmentReminderMessage } from '../lib/phone';
+import { isAdminRole } from '../lib/roles';
 import { supabase } from '../lib/supabase';
 import {
   ALL_APPOINTMENT_STATUSES,
@@ -29,6 +30,7 @@ import { LoadingSkeleton } from './LoadingSkeleton';
 import { PageHeader } from './PageHeader';
 import { PhoneLink } from './PhoneLink';
 import { RoleBadge } from './RoleBadge';
+import { UndoCompletionDialog } from './UndoCompletionDialog';
 import { WhatsAppButton } from './WhatsAppButton';
 
 interface ReceptionHomeProps {
@@ -42,9 +44,11 @@ export function ReceptionHome({ profile }: ReceptionHomeProps) {
   const [therapists, setTherapists] = useState<TherapistSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [undoTarget, setUndoTarget] = useState<Appointment | null>(null);
   const [isBookOpen, setIsBookOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const canUndo = isAdminRole(profile.role);
 
   const patientMap = useMemo(() => {
     const map = new Map<string, Patient>();
@@ -217,24 +221,40 @@ export function ReceptionHome({ profile }: ReceptionHomeProps) {
                     label="واتساب"
                     onError={(msg) => setErrorMessage(msg)}
                   />
-                  <select
-                    aria-label="تغيير حالة الموعد"
-                    value={appt.status}
-                    disabled={isBusy}
-                    onChange={(e) =>
-                      void handleStatusChange(
-                        appt,
-                        e.target.value as AppointmentStatus,
-                      )
-                    }
-                    className="min-h-[38px] w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50 sm:w-auto"
-                  >
-                    {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
-                      <option key={statusOption} value={statusOption}>
-                        {APPOINTMENT_STATUS_LABELS[statusOption]}
-                      </option>
-                    ))}
-                  </select>
+                  {appt.status === 'completed' ? (
+                    canUndo ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErrorMessage(null);
+                          setSuccessMessage(null);
+                          setUndoTarget(appt);
+                        }}
+                        className="inline-flex min-h-[38px] items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft"
+                      >
+                        تراجع عن الإتمام
+                      </button>
+                    ) : null
+                  ) : (
+                    <select
+                      aria-label="تغيير حالة الموعد"
+                      value={appt.status}
+                      disabled={isBusy}
+                      onChange={(e) =>
+                        void handleStatusChange(
+                          appt,
+                          e.target.value as AppointmentStatus,
+                        )
+                      }
+                      className="min-h-[38px] w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50 sm:w-auto"
+                    >
+                      {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
+                        <option key={statusOption} value={statusOption}>
+                          {APPOINTMENT_STATUS_LABELS[statusOption]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </article>
             );
@@ -254,6 +274,21 @@ export function ReceptionHome({ profile }: ReceptionHomeProps) {
           void loadToday();
         }}
       />
+
+      {canUndo && (
+        <UndoCompletionDialog
+          appointment={undoTarget}
+          onClose={() => setUndoTarget(null)}
+          onUndone={(updated) => {
+            setAppointments((prev) =>
+              prev.map((row) => (row.id === updated.id ? updated : row)),
+            );
+            setSuccessMessage(
+              'تم التراجع عن إتمام الموعد وحذف الجلسة وإعادة رصيد الباقة.',
+            );
+          }}
+        />
+      )}
     </section>
   );
 }

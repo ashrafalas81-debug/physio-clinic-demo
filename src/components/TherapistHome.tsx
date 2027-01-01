@@ -208,7 +208,7 @@ export function TherapistHome({ profile }: TherapistHomeProps) {
                     )}
                   </div>
 
-                  {!isCancelled && (
+                  {!isCancelled && appt.status !== 'completed' && (
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
@@ -220,7 +220,7 @@ export function TherapistHome({ profile }: TherapistHomeProps) {
                       </button>
                       <button
                         type="button"
-                        disabled={isBusy || appt.status === 'completed'}
+                        disabled={isBusy}
                         onClick={() => void handleQuickStatus(appt, 'completed')}
                         className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-50"
                       >

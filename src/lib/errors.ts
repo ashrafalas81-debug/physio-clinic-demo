@@ -113,6 +113,17 @@ export function mapClinicalErrorToArabic(
     return 'رابط التقرير غير صالح أو انتهت صلاحيته.';
   }
 
+  if (
+    lower.includes('undo appointment completion') ||
+    lower.includes('undo_appointment_completion')
+  ) {
+    return 'التراجع عن إتمام الموعد مسموح للمالك ومدير النظام فقط عبر زر «تراجع عن الإتمام».';
+  }
+
+  if (lower.includes('edit session notes')) {
+    return 'تعديل ملاحظات الجلسة مسموح للأخصائي المسؤول عن الجلسة أو المالك ومدير النظام فقط.';
+  }
+
   if (lower.includes('only owner or admin can void')) {
     return 'إلغاء المدفوعات مسموح للمالك ومدير النظام فقط.';
   }

@@ -156,8 +156,12 @@ export function PatientReportPage() {
     );
   }
 
+  const basePath = import.meta.env.BASE_URL.endsWith('/')
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+
   const shareUrl = activeLink
-    ? `${window.location.origin}/r/${activeLink.token}`
+    ? `${window.location.origin}${basePath}r/${activeLink.token}`
     : null;
 
   async function handleCreateShareLink(): Promise<void> {

@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { PageHeader } from '../components/PageHeader';
 import { PhoneLink } from '../components/PhoneLink';
+import { UndoCompletionDialog } from '../components/UndoCompletionDialog';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { useAuth } from '../context/AuthContext';
 import { getAppointmentCompletionFeedback } from '../lib/appointmentCompletion';
@@ -29,6 +30,7 @@ import { buildAppointmentReminderMessage } from '../lib/phone';
 import {
   canAccessClinical,
   canManagePatientsAndAppointments,
+  isAdminRole,
 } from '../lib/roles';
 import { supabase } from '../lib/supabase';
 import {
@@ -54,6 +56,7 @@ export function AppointmentsPage() {
   const [therapists, setTherapists] = useState<TherapistSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [undoTarget, setUndoTarget] = useState<Appointment | null>(null);
   const [isBookOpen, setIsBookOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -62,6 +65,7 @@ export function AppointmentsPage() {
   const canBook = Boolean(
     profile && canManagePatientsAndAppointments(profile.role),
   );
+  const canUndo = Boolean(profile && isAdminRole(profile.role));
 
   const weekDates = useMemo(
     () => getCairoWeekDates(selectedDate),
@@ -269,21 +273,37 @@ export function AppointmentsPage() {
             label="واتساب"
             onError={(msg) => setErrorMessage(msg)}
           />
-          <select
-            aria-label="تغيير حالة الموعد"
-            value={appt.status}
-            disabled={isBusy}
-            onChange={(e) =>
-              void handleStatusChange(appt, e.target.value as AppointmentStatus)
-            }
-            className="min-h-[38px] w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50 sm:w-auto"
-          >
-            {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
-              <option key={statusOption} value={statusOption}>
-                {APPOINTMENT_STATUS_LABELS[statusOption]}
-              </option>
-            ))}
-          </select>
+          {appt.status === 'completed' ? (
+            canUndo ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMessage(null);
+                  setSuccessMessage(null);
+                  setUndoTarget(appt);
+                }}
+                className="inline-flex min-h-[38px] items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft"
+              >
+                تراجع عن الإتمام
+              </button>
+            ) : null
+          ) : (
+            <select
+              aria-label="تغيير حالة الموعد"
+              value={appt.status}
+              disabled={isBusy}
+              onChange={(e) =>
+                void handleStatusChange(appt, e.target.value as AppointmentStatus)
+              }
+              className="min-h-[38px] w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50 sm:w-auto"
+            >
+              {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
+                <option key={statusOption} value={statusOption}>
+                  {APPOINTMENT_STATUS_LABELS[statusOption]}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
     );
@@ -468,6 +488,21 @@ export function AppointmentsPage() {
           therapists={therapists}
           onClose={() => setIsBookOpen(false)}
           onBooked={handleBooked}
+        />
+      )}
+
+      {canUndo && (
+        <UndoCompletionDialog
+          appointment={undoTarget}
+          onClose={() => setUndoTarget(null)}
+          onUndone={(updated) => {
+            setAppointments((prev) =>
+              prev.map((row) => (row.id === updated.id ? updated : row)),
+            );
+            setSuccessMessage(
+              'تم التراجع عن إتمام الموعد وحذف الجلسة وإعادة رصيد الباقة.',
+            );
+          }}
         />
       )}
     </section>

@@ -7,6 +7,7 @@ import { PatientFilesTab } from '../components/PatientFilesTab';
 import { PatientMoneyTab } from '../components/PatientMoneyTab';
 import { PhoneLink } from '../components/PhoneLink';
 import { StatusBadge } from '../components/StatusBadge';
+import { UndoCompletionDialog } from '../components/UndoCompletionDialog';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { useAuth } from '../context/AuthContext';
 import { getAppointmentCompletionFeedback } from '../lib/appointmentCompletion';
@@ -26,6 +27,7 @@ import {
 import {
   canAccessClinical,
   canManagePatientsAndAppointments,
+  isAdminRole,
 } from '../lib/roles';
 import { supabase } from '../lib/supabase';
 import {
@@ -38,8 +40,8 @@ import {
   type Gender,
   type Patient,
   type PatientSessionBalance,
+  type PatientSessionDetail,
   type ReportLinkRecord,
-  type SessionRecord,
   type TherapistSummary,
 } from '../types/database';
 
@@ -51,7 +53,7 @@ export function PatientDetailPage() {
 
   const [patient, setPatient] = useState<Patient | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [sessions, setSessions] = useState<PatientSessionDetail[]>([]);
   const [therapists, setTherapists] = useState<TherapistSummary[]>([]);
   const [balance, setBalance] = useState<PatientSessionBalance | undefined>(
     undefined,
@@ -65,6 +67,10 @@ export function PatientDetailPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [savingDetails, setSavingDetails] = useState(false);
   const [busyAppointmentId, setBusyAppointmentId] = useState<string | null>(null);
+  const [undoTarget, setUndoTarget] = useState<Appointment | null>(null);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [sessionNoteDraft, setSessionNoteDraft] = useState('');
+  const [savingSessionNote, setSavingSessionNote] = useState(false);
 
   // Editable detail fields (for owner, admin, reception)
   const [fullName, setFullName] = useState('');
@@ -80,6 +86,7 @@ export function PatientDetailPage() {
   const canEdit = Boolean(
     profile && canManagePatientsAndAppointments(profile.role),
   );
+  const canSeeMoneyTab = Boolean(profile && isAdminRole(profile.role));
 
   const therapistNames = useMemo(() => {
     const map = new Map<string, string>();
@@ -108,11 +115,7 @@ export function PatientDetailPage() {
           .select('*')
           .eq('patient_id', id)
           .order('starts_at', { ascending: false }),
-        supabase
-          .from('sessions')
-          .select('*')
-          .eq('patient_id', id)
-          .order('session_no', { ascending: false }),
+        supabase.rpc('list_patient_sessions', { p_patient_id: id }),
         supabase.rpc('list_therapists'),
         supabase.rpc('get_patient_session_balances', {
           p_patient_ids: [id],
@@ -281,11 +284,9 @@ export function PatientDetailPage() {
 
     if (nextStatus === 'completed') {
       const [sessionsRes, feedback, balanceRes] = await Promise.all([
-        supabase
-          .from('sessions')
-          .select('*')
-          .eq('patient_id', appointment.patient_id)
-          .order('session_no', { ascending: false }),
+        supabase.rpc('list_patient_sessions', {
+          p_patient_id: appointment.patient_id,
+        }),
         getAppointmentCompletionFeedback(data.id, data.patient_id),
         supabase.rpc('get_patient_session_balances', {
           p_patient_ids: [appointment.patient_id],
@@ -304,16 +305,56 @@ export function PatientDetailPage() {
     }
   }
 
+  async function handleSaveSessionNote(sessionId: string): Promise<void> {
+    if (!patient) return;
+
+    setSavingSessionNote(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    const trimmed = sessionNoteDraft.trim();
+    const { error } = await supabase
+      .from('sessions')
+      .update({ notes: trimmed.length > 0 ? trimmed : null })
+      .eq('id', sessionId);
+
+    setSavingSessionNote(false);
+
+    if (error) {
+      setErrorMessage(
+        mapClinicalErrorToArabic(error, 'تعذّر حفظ ملاحظات الجلسة.'),
+      );
+      return;
+    }
+
+    const { data: refreshed } = await supabase.rpc('list_patient_sessions', {
+      p_patient_id: patient.id,
+    });
+    if (refreshed) {
+      setSessions(refreshed);
+    }
+
+    setEditingSessionId(null);
+    setSessionNoteDraft('');
+    setSuccessMessage('تم حفظ ملاحظات الجلسة بنجاح.');
+  }
+
   const tabs: { id: DetailTab; label: string }[] = [
     { id: 'details', label: 'بيانات' },
     { id: 'appointments', label: 'مواعيد' },
     { id: 'sessions', label: 'جلسات' },
-    { id: 'money', label: 'الباقات والفلوس' },
+    ...(canSeeMoneyTab
+      ? [{ id: 'money' as const, label: 'الباقات والفلوس' }]
+      : []),
     { id: 'files', label: 'الملفات' },
   ];
 
+  const basePath = import.meta.env.BASE_URL.endsWith('/')
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+
   const shareReportUrl = activeReportLink
-    ? `${window.location.origin}/r/${activeReportLink.token}`
+    ? `${window.location.origin}${basePath}r/${activeReportLink.token}`
     : null;
 
   return (
@@ -668,24 +709,40 @@ export function PatientDetailPage() {
                       label="واتساب"
                       onError={(msg) => setErrorMessage(msg)}
                     />
-                    <select
-                      aria-label="تغيير حالة الموعد"
-                      value={appt.status}
-                      disabled={isBusy}
-                      onChange={(e) =>
-                        void handleAppointmentStatusChange(
-                          appt,
-                          e.target.value as AppointmentStatus,
-                        )
-                      }
-                      className="min-h-[38px] rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
-                    >
-                      {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
-                        <option key={statusOption} value={statusOption}>
-                          {APPOINTMENT_STATUS_LABELS[statusOption]}
-                        </option>
-                      ))}
-                    </select>
+                    {appt.status === 'completed' ? (
+                      canSeeMoneyTab ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setErrorMessage(null);
+                            setSuccessMessage(null);
+                            setUndoTarget(appt);
+                          }}
+                          className="inline-flex min-h-[38px] items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft"
+                        >
+                          تراجع عن الإتمام
+                        </button>
+                      ) : null
+                    ) : (
+                      <select
+                        aria-label="تغيير حالة الموعد"
+                        value={appt.status}
+                        disabled={isBusy}
+                        onChange={(e) =>
+                          void handleAppointmentStatusChange(
+                            appt,
+                            e.target.value as AppointmentStatus,
+                          )
+                        }
+                        className="min-h-[38px] rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+                      >
+                        {ALL_APPOINTMENT_STATUSES.map((statusOption) => (
+                          <option key={statusOption} value={statusOption}>
+                            {APPOINTMENT_STATUS_LABELS[statusOption]}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 </div>
               );
@@ -704,48 +761,135 @@ export function PatientDetailPage() {
               </p>
             </div>
           ) : (
-            sessions.map((sessionItem) => (
-              <div
-                key={sessionItem.id}
-                className="rounded-xl border border-border bg-surface p-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-md bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
-                      جلسة رقم {sessionItem.session_no}
+            sessions.map((sessionItem) => {
+              const canEditNotes =
+                canSeeMoneyTab ||
+                (profile.role === 'therapist' &&
+                  sessionItem.therapist_id === profile.id);
+              const isEditing = editingSessionId === sessionItem.id;
+              const therapistLabel =
+                sessionItem.therapist_name ||
+                therapistNames.get(sessionItem.therapist_id) ||
+                null;
+
+              return (
+                <div
+                  key={sessionItem.id}
+                  className="rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-md bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                        جلسة رقم {sessionItem.session_no}
+                      </span>
+                      {sessionItem.package_id ? (
+                        <span className="inline-flex items-center rounded-md border border-border bg-paper px-2 py-0.5 text-xs text-muted">
+                          ضمن باقة
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-md border border-danger-border bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+                          غير مدفوعة
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-muted">
+                      {formatCairoDateTime(sessionItem.done_at)}
                     </span>
-                    {sessionItem.package_id ? (
-                      <span className="inline-flex items-center rounded-md border border-border bg-paper px-2 py-0.5 text-xs text-muted">
-                        ضمن باقة
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-md border border-danger-border bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
-                        غير مدفوعة
-                      </span>
-                    )}
                   </div>
-                  <span className="text-xs text-muted">
-                    {formatCairoDateTime(sessionItem.done_at)}
-                  </span>
+
+                  {therapistLabel && (
+                    <p className="mt-2 text-xs text-muted">
+                      الأخصائي: {therapistLabel}
+                    </p>
+                  )}
+
+                  {isEditing ? (
+                    <div className="mt-3 space-y-2.5">
+                      <label
+                        htmlFor={`session-note-${sessionItem.id}`}
+                        className="block text-xs font-medium text-ink"
+                      >
+                        ملاحظات الجلسة
+                      </label>
+                      <textarea
+                        id={`session-note-${sessionItem.id}`}
+                        rows={3}
+                        value={sessionNoteDraft}
+                        onChange={(e) => setSessionNoteDraft(e.target.value)}
+                        placeholder="اكتب ملاحظات الجلسة والتقدم العلاجي..."
+                        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={savingSessionNote}
+                          onClick={() => void handleSaveSessionNote(sessionItem.id)}
+                          className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+                        >
+                          {savingSessionNote ? 'جاري الحفظ...' : 'حفظ الملاحظات'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingSessionNote}
+                          onClick={() => {
+                            setEditingSessionId(null);
+                            setSessionNoteDraft('');
+                          }}
+                          className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-paper disabled:opacity-50"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2.5 space-y-2">
+                      {sessionItem.notes ? (
+                        <p className="whitespace-pre-wrap text-sm text-ink">
+                          {sessionItem.notes}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted">
+                          لا توجد ملاحظات مسجّلة لهذه الجلسة.
+                        </p>
+                      )}
+
+                      {sessionItem.notes_updated_at && (
+                        <p className="text-[11px] text-muted">
+                          آخر تعديل
+                          {sessionItem.notes_updated_by_name
+                            ? ` بواسطة ${sessionItem.notes_updated_by_name}`
+                            : ''}{' '}
+                          — {formatCairoDateTime(sessionItem.notes_updated_at)}
+                        </p>
+                      )}
+
+                      {canEditNotes && (
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorMessage(null);
+                              setSuccessMessage(null);
+                              setEditingSessionId(sessionItem.id);
+                              setSessionNoteDraft(sessionItem.notes ?? '');
+                            }}
+                            className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-border bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-paper"
+                          >
+                            {sessionItem.notes ? 'تعديل الملاحظات' : 'إضافة ملاحظة'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                {therapistNames.get(sessionItem.therapist_id) && (
-                  <p className="mt-2 text-xs text-muted">
-                    الأخصائي: {therapistNames.get(sessionItem.therapist_id)}
-                  </p>
-                )}
-                {sessionItem.notes && (
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink">
-                    {sessionItem.notes}
-                  </p>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
 
-      {/* Tab 4: الباقات والفلوس */}
-      {activeTab === 'money' && (
+      {/* Tab 4: الباقات والفلوس (owner and admin only) */}
+      {canSeeMoneyTab && activeTab === 'money' && (
         <PatientMoneyTab
           patientId={patient.id}
           callerId={profile.id}
@@ -768,6 +912,30 @@ export function PatientDetailPage() {
           patientId={patient.id}
           callerId={profile.id}
           callerRole={profile.role}
+        />
+      )}
+
+      {canSeeMoneyTab && (
+        <UndoCompletionDialog
+          appointment={undoTarget}
+          onClose={() => setUndoTarget(null)}
+          onUndone={(updated) => {
+            setAppointments((prev) =>
+              prev.map((row) => (row.id === updated.id ? updated : row)),
+            );
+            setSuccessMessage(
+              'تم التراجع عن إتمام الموعد وحذف الجلسة وإعادة رصيد الباقة.',
+            );
+            void Promise.all([
+              supabase.rpc('list_patient_sessions', { p_patient_id: patient.id }),
+              supabase.rpc('get_patient_session_balances', {
+                p_patient_ids: [patient.id],
+              }),
+            ]).then(([sessionsRes, balanceRes]) => {
+              if (sessionsRes.data) setSessions(sessionsRes.data);
+              if (balanceRes.data?.[0]) setBalance(balanceRes.data[0]);
+            });
+          }}
         />
       )}
     </section>

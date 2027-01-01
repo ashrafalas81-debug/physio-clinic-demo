@@ -132,6 +132,23 @@ export type SessionRecord = {
   session_no: number;
   done_at: string;
   notes: string | null;
+  notes_updated_by?: string | null;
+  notes_updated_at?: string | null;
+};
+
+export type PatientSessionDetail = {
+  id: string;
+  patient_id: string;
+  therapist_id: string;
+  appointment_id: string | null;
+  package_id: string | null;
+  session_no: number;
+  done_at: string;
+  notes: string | null;
+  notes_updated_by: string | null;
+  notes_updated_at: string | null;
+  therapist_name: string | null;
+  notes_updated_by_name: string | null;
 };
 
 export type SessionInsert = {
@@ -479,6 +496,17 @@ export type Database = {
       get_shared_report: {
         Args: { p_token: string };
         Returns: SharedReportData;
+      };
+      undo_appointment_completion: {
+        Args: {
+          p_appointment_id: string;
+          p_new_status: 'scheduled' | 'cancelled';
+        };
+        Returns: Appointment;
+      };
+      list_patient_sessions: {
+        Args: { p_patient_id: string };
+        Returns: PatientSessionDetail[];
       };
     };
     Enums: Record<string, never>;
