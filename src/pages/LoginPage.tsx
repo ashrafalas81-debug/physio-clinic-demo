@@ -9,7 +9,7 @@ import { getDefaultRouteForRole } from '../lib/roles';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 export function LoginPage() {
-  const { user, profile, loading, signIn } = useAuth();
+  const { user, profile, loading, signIn, enterDemo } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -159,6 +159,19 @@ export function LoginPage() {
               {submitting ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
             </button>
           </form>
+
+          <div className="mt-5 border-t border-border pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                enterDemo('owner');
+                navigate('/', { replace: true });
+              }}
+              className="inline-flex min-h-[42px] w-full items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              دخول تجريبي فوري (معاينة التطبيق)
+            </button>
+          </div>
         </div>
 
         <p className="mt-6 text-center text-xs text-muted">
